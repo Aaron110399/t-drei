@@ -27,6 +27,14 @@ var T3_CONFIG = {
   einbruchMinMs: 4,        // ms gemessene Einbruchdauer (Test 7.12.2026: 10 → 4, bei Doppelzunge fehlte etwa jeder zweite Ton)
   referenzGlaettungMs: 40, // ms, wie träge der Pegel des laufenden Tons nachgeführt wird
 
+  // ---------- Aufgaben (Stufe 1 – Töne) ----------
+  notiertTiefsterMidi: 54,       // notiert fis (Konzept: notierter Ton zwischen fis und c''')
+  notiertHoechsterMidi: 84,      // notiert c'''
+  vorzeichenAnteil: 0.35,        // Anteil der Noten mit Versetzungszeichen
+  exotischGewicht: 0.3,          // eis, his, fes, ces kommen seltener als andere Vorzeichen (Faktor)
+  fStimmeTiefAnteil: 0.1,        // Stimme in F: notierte Töne unter c' etwa jeder zehnte Ton
+  piccHochAnteil: 0.125,         // Piccolo: klingend über c''' etwa jeder achte Ton
+
   // ---------- Werte für spätere Phasen (in Phase 1 noch nicht benutzt) ----------
   phrasenNeustartMs: 1000, // Pegel mindestens so lange unter der Schwelle → Phrase von vorn (nach Test)
   pauseTrainingMs: 800,    // Weiterschalt-Pause im Training (nach Test)

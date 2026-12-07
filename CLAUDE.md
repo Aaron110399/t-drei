@@ -13,7 +13,8 @@
 ## Phasen
 - Immer **nur eine Phase** umsetzen (Reihenfolge laut KONZEPT.md, Abschnitt „Umsetzungsreihenfolge“).
 - Nichts aus späteren Phasen vorwegbauen. Jede Phase endet mit einem Test auf dem Handy des Inhabers.
-- Stand: Phase 1 (Erkennungstest und Hosting) abgeschlossen, Ergebnisse in `erkennungstest/ERGEBNISSE.md`. Nächste Phase: 2.
+- Stand: Phase 1 abgeschlossen (Ergebnisse in `erkennungstest/ERGEBNISSE.md`). Phase 2 in Arbeit: Schritt 1 (App-Gerüst, Notenanzeige) fertig; Schritt 2 (Prüfung mit Mikrofon, Auflösung, Weiterschalten, Profil Einzelton, Nachstimmung, Rohdaten) und Schritt 3 (Aufnahme-Knopf auf der Testseite) offen.
+- Entscheidungen Phase 2: Notensatz mit VexFlow 4.2.5 (`lib/vexflow/`); spätere Teile werden ausgegraut angezeigt; Aufnahme-Knopf kommt auf die Testseite.
 
 ## Technik
 - Reines HTML, CSS und JavaScript, **ohne Build-Tools**, ohne npm-Pflicht. Die Seite muss direkt über GitHub Pages laufen.
