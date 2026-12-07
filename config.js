@@ -20,6 +20,8 @@ var T3_CONFIG = {
 
   // ---------- Erkennungslogik (Konzept, Abschnitt „Tonerkennung“) ----------
   stabilMs: 30,            // ms stabiler Tonhöhe, bis ein Ton zählt (nach Test)
+  stabilBreiteCent: 30,    // Cent, so eng muss die Tonhöhe während stabilMs beieinander liegen
+  fangCent: 45,            // Cent, ein neuer Ton zählt nur, wenn er höchstens so weit neben einem Halbton liegt
   hystereseCent: 15,       // Cent über die Halbtongrenze hinaus, bevor ein Ton als anderer gilt
   einbruchDb: -6,          // dB, Pegeleinbruch gegenüber dem laufenden Ton für Tonwiederholung (nach Test)
   einbruchMinMs: 10,       // ms gemessene Einbruchdauer (wegen der Pegelglättung kürzer als die echte Lücke; 10 ms ≈ 15 ms Lücke laut Konzept) (nach Test)
