@@ -13,7 +13,8 @@
 ## Phasen
 - Immer **nur eine Phase** umsetzen (Reihenfolge laut KONZEPT.md, Abschnitt „Umsetzungsreihenfolge“).
 - Nichts aus späteren Phasen vorwegbauen. Jede Phase endet mit einem Test auf dem Handy des Inhabers.
-- Stand: Phase 1 (Erkennungstest und Hosting).
+- Stand: Phase 1 abgeschlossen (Ergebnisse in `erkennungstest/ERGEBNISSE.md`). Phase 2 in Arbeit: Schritt 1 (App-Gerüst, Notenanzeige) fertig; Schritt 2 (Prüfung mit Mikrofon, Auflösung, Weiterschalten, Profil Einzelton, Nachstimmung, Rohdaten) und Schritt 3 (Aufnahme-Knopf auf der Testseite) offen.
+- Entscheidungen Phase 2: Notensatz mit VexFlow 4.2.5 (`lib/vexflow/`); spätere Teile werden ausgegraut angezeigt; Aufnahme-Knopf kommt auf die Testseite.
 
 ## Technik
 - Reines HTML, CSS und JavaScript, **ohne Build-Tools**, ohne npm-Pflicht. Die Seite muss direkt über GitHub Pages laufen.
@@ -23,7 +24,7 @@
 
 ## Zentrale Werte
 - **Alle technischen Werte** (Schwellen, Zeiten, Toleranzen, Pausen, Referenzton) stehen ausschließlich in `config.js`. Keine Zahlenwerte dieser Art verstreut im Code.
-- Die Schieberegler auf der Erkennungstest-Seite gibt es nur in Phase 1. Ermittelte Werte werden danach fest in `config.js` übernommen.
+- Schieberegler gibt es nur auf der Erkennungstest-Seite (`/erkennungstest/`), nicht in der App. Die Seite bleibt zum Nachtesten erhalten; ermittelte Werte werden fest in `config.js` übernommen.
 
 ## Begriffe und Texte
 - Texte in der App exakt so verwenden wie in KONZEPT.md, Tabelle „Begriffe in der App“ (z. B. „Meine Grund-Lesart“, „Stimme in Es“, „Los geht's“, „Skip“).

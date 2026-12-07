@@ -26,6 +26,11 @@
       return Math.round((m - Math.round(m)) * 100);
     },
 
+    // Abweichung in Cent zu einem bestimmten Halbton (passt immer zum angezeigten Namen)
+    centZu: function (f, midi, referenzA) {
+      return Math.round((T3Noten.midiAusFrequenz(f, referenzA) - midi) * 100);
+    },
+
     // Deutscher Notenname in Helmholtz-Schreibweise, z. B. 61 → "cis'"
     name: function (midi) {
       var klasse = ((midi % 12) + 12) % 12;
@@ -305,7 +310,7 @@
       dauerMs: null
     };
     this.ton.frequenz = median(this.ton.frequenzen);
-    this.ton.cent = T3Noten.cent(this.ton.frequenz, this.cfg.referenzA);
+    this.ton.cent = T3Noten.centZu(this.ton.frequenz, this.ton.midi, this.cfg.referenzA);
     this.letzterMidi = k.midi;
     this.bereit = false;
     this.einbruch = null;
@@ -318,7 +323,7 @@
     this.ton = null;
     ton.dauerMs = Math.max(0, endeMs - ton.startMs);
     ton.frequenz = median(ton.frequenzen);
-    ton.cent = T3Noten.cent(ton.frequenz, this.cfg.referenzA);
+    ton.cent = T3Noten.centZu(ton.frequenz, ton.midi, this.cfg.referenzA);
     if (this.rueckrufe.beiTonEnde) this.rueckrufe.beiTonEnde(ton);
   };
 

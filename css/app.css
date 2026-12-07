@@ -1,0 +1,172 @@
+/* T³ – Aussehen laut layouts/ (Variante A) */
+:root {
+  --grund: #F2F4F7;
+  --karte: #FFFFFF;
+  --text: #15181E;
+  --grau: #5B6270;
+  --grau-dunkel: #3D4656;
+  --linie: #E3E6EB;
+  --feld: #E4E8EE;
+  --blau: #1F56C3;
+  --blau-pille: #DCE7FB;
+  --blau-training: #CFE0FB;
+  --blau-rush: #E6EEFC;
+  --blau-auswahl: #EEF3FC;
+  --rot: #C0392B;
+  --gruen: #17804A;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  background: var(--grund);
+  color: var(--text);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; color: inherit; cursor: pointer; }
+h1, h2, p { margin: 0; }
+[hidden] { display: none !important; }
+
+.bildschirm {
+  max-width: 390px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 56px 24px 32px;
+  display: flex;
+  flex-direction: column;
+}
+.fueller { flex-grow: 1; }
+
+/* Ausgegraut: kommt in einer späteren Phase */
+.gesperrt { opacity: 0.4; pointer-events: none; }
+
+/* ---------- Kopfzeile mit Zurück ---------- */
+.kopfzeile { display: flex; align-items: center; gap: 12px; }
+.kopfzeile h1 { font-size: 26px; font-weight: 700; }
+.zurueck {
+  display: flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border-radius: 22px; background: var(--karte);
+}
+
+/* ---------- Start ---------- */
+.start { padding: 72px 24px 32px; gap: 40px; }
+.logo { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 24px; }
+.logo h1 { font-size: 96px; font-weight: 700; letter-spacing: -2px; line-height: 1; }
+.logo .hoch { font-size: 52px; vertical-align: 38px; color: var(--blau); }
+.logo p { font-size: 13px; font-weight: 500; letter-spacing: 0.3px; color: var(--grau); }
+.einstellzeile {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px; background: var(--karte); border-radius: 12px;
+  font-size: 14px; color: var(--grau);
+}
+.einstellzeile b { color: var(--text); }
+.aendern { font-weight: 600; color: var(--blau); }
+.kacheln { display: flex; flex-direction: column; gap: 12px; }
+.kachel {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 22px 20px; border-radius: 16px; color: var(--text);
+}
+.kachel.training { background: var(--blau-training); }
+.kachel.rush { background: var(--blau-rush); }
+.kachel-titel { font-size: 24px; font-weight: 700; }
+.kachel-text { font-size: 14px; color: var(--grau-dunkel); }
+.knopf-statistik {
+  display: flex; align-items: center; justify-content: center; min-height: 56px;
+  background: var(--karte); border: 1px solid var(--linie); border-radius: 14px;
+  font-size: 16px; font-weight: 600;
+}
+
+/* ---------- Gruppen, Segmente, Chips ---------- */
+.einstellungen { gap: 28px; }
+.setup { gap: 22px; }
+.gruppe { display: flex; flex-direction: column; gap: 12px; }
+.gruppe.eng { gap: 10px; }
+.gruppe h2 { font-size: 15px; font-weight: 600; color: var(--grau); }
+.hinweis { font-size: 13px; color: var(--grau); }
+.fussnote { font-size: 13px; line-height: 1.5; color: var(--grau); }
+
+.segment {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 4px; background: var(--feld); border-radius: 14px;
+}
+.segment.drei { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.segment button {
+  min-height: 44px; border: none; border-radius: 10px;
+  font-size: 15px; font-weight: 600; background: transparent; color: var(--grau);
+}
+.segment.klein button { font-size: 14px; }
+.segment.gross button { font-size: 18px; }
+.segment button.an { background: var(--karte); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+
+.chips { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.chips button {
+  min-height: 44px; border-radius: 10px; font-size: 15px; font-weight: 600;
+  border: 1px solid var(--linie); background: var(--karte); color: var(--text); padding: 0;
+}
+.chips button.an { border-color: var(--blau); background: var(--blau); color: #FFFFFF; }
+
+.liste { display: flex; flex-direction: column; border: 1px solid var(--linie); border-radius: 14px; overflow: hidden; }
+.liste button {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: 52px; padding: 0 16px; border: none; border-bottom: 1px solid var(--linie);
+  text-align: left; font-size: 16px; background: var(--karte); color: var(--text);
+}
+.liste button:last-child { border-bottom: none; }
+.liste button.an { background: var(--blau-auswahl); font-weight: 600; }
+
+.knopf-los {
+  display: flex; align-items: center; justify-content: center; min-height: 60px;
+  border: none; border-radius: 16px; background: var(--blau); color: #FFFFFF;
+  font-size: 19px; font-weight: 700;
+}
+
+/* ---------- Training – Note ---------- */
+.note { padding: 56px 24px 40px; }
+.notenkopf { display: flex; align-items: center; justify-content: space-between; height: 44px; }
+.pille {
+  display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 16px;
+  border: none; border-radius: 22px; background: var(--karte);
+  font-size: 15px; font-weight: 600;
+}
+#skip { padding: 0 14px 0 16px; }
+.fortschritt { font-size: 13px; color: var(--grau); }
+.stimme-zeile { display: flex; align-items: center; justify-content: center; height: 56px; margin-top: 80px; }
+.stimme-pille {
+  padding: 10px 22px; border-radius: 999px; background: var(--blau-pille);
+  font-size: 28px; font-weight: 700; color: var(--blau);
+}
+.notenbild { margin-top: 16px; width: 100%; max-width: 342px; aspect-ratio: 342 / 260; flex-shrink: 0; }
+.notenbild svg { display: block; width: 100%; height: auto; }
+
+.gespielt {
+  display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px;
+  font-size: 17px; font-weight: 600; color: var(--rot);
+}
+.karten { display: flex; gap: 12px; margin-top: 16px; }
+.karte-richtig, .karte-griff {
+  display: flex; flex-direction: column; padding: 16px; border-radius: 16px; background: var(--karte);
+}
+.karte-richtig { gap: 6px; min-width: 96px; }
+.karte-griff { flex-grow: 1; gap: 10px; }
+.etikett { font-size: 14px; color: var(--grau); }
+.richtig-name { font-size: 40px; font-weight: 700; line-height: 1; }
+.klingt { font-size: 13px; color: var(--grau); }
+.ventile { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ventilgruppe { display: flex; gap: 6px; }
+.ventil {
+  display: flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border-radius: 16px; font-size: 14px; font-weight: 700;
+  border: 1px solid #B8BEC8; color: var(--grau);
+}
+.ventil.an { background: var(--text); border-color: var(--text); color: #FFFFFF; }
+.oder { font-size: 13px; color: var(--grau); }
+
+.unten-hinweis { display: flex; align-items: center; justify-content: center; min-height: 44px; font-size: 15px; color: var(--grau); text-align: center; }
+.test-knopf {
+  margin-top: 8px; min-height: 40px; border: 1px dashed #B8BEC8; border-radius: 12px;
+  background: transparent; font-size: 13px; color: var(--grau);
+}

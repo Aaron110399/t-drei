@@ -2,11 +2,134 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F4F7">
 <title>T³</title>
-<meta http-equiv="refresh" content="0; url=erkennungstest/">
+<link rel="stylesheet" href="css/app.css">
 </head>
-<body style="font-family: system-ui, sans-serif; background: #F2F4F7; padding: 24px">
-<p><a href="erkennungstest/">Zum Erkennungstest</a></p>
+<body>
+
+<!-- ============ Start ============ -->
+<section class="bildschirm start" id="b-start" hidden>
+  <div class="logo">
+    <h1>T<span class="hoch">3</span></h1>
+    <p>TrumpetTranspositionTraining</p>
+  </div>
+  <a href="#einstellungen" class="einstellzeile">
+    <span>Grund-Lesart <b id="start-lesart">C</b> · <b id="start-instrument">Trp. in B</b></span>
+    <span class="aendern">Ändern</span>
+  </a>
+  <div class="kacheln">
+    <a href="#training" class="kachel training">
+      <span class="kachel-titel">Training</span>
+      <span class="kachel-text">Töne, Melodien, Orchesterstellen</span>
+    </a>
+    <a class="kachel rush gesperrt" aria-disabled="true">
+      <span class="kachel-titel">Rush</span>
+      <span class="kachel-text">45 Sekunden</span>
+    </a>
+    <a class="knopf-statistik gesperrt" aria-disabled="true">Statistik</a>
+  </div>
+</section>
+
+<!-- ============ Einstellungen ============ -->
+<section class="bildschirm einstellungen" id="b-einstellungen" hidden>
+  <div class="kopfzeile">
+    <a href="#start" class="zurueck" aria-label="Zurück zum Start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15181E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <h1>Einstellungen</h1>
+  </div>
+  <section class="gruppe">
+    <h2>Meine Grund-Lesart:</h2>
+    <div class="segment gross" id="wahl-lesart">
+      <button type="button" data-wert="C">C</button>
+      <button type="button" data-wert="B">B</button>
+    </div>
+  </section>
+  <section class="gruppe">
+    <h2>Ich spiele auf:</h2>
+    <div class="liste" id="wahl-instrument"></div>
+  </section>
+  <p class="fussnote">Die Transposition wählst du beim Start eines Trainings.</p>
+</section>
+
+<!-- ============ Training zusammenstellen ============ -->
+<section class="bildschirm setup" id="b-training" hidden>
+  <div class="kopfzeile">
+    <a href="#start" class="zurueck" aria-label="Zurück zum Start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15181E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <h1>Training</h1>
+  </div>
+
+  <div class="segment drei klein">
+    <button type="button" class="an">Töne</button>
+    <button type="button" class="gesperrt" disabled>Melodien</button>
+    <button type="button" class="gesperrt" disabled>Orchesterstellen</button>
+  </div>
+
+  <div class="gruppe eng">
+    <div class="segment">
+      <button type="button" class="an">Fix</button>
+      <button type="button" class="gesperrt" disabled>Flex</button>
+    </div>
+    <p class="hinweis">Eine Stimmung.</p>
+  </div>
+
+  <div class="gruppe eng">
+    <h2>Stimme in:</h2>
+    <div class="chips" id="wahl-stimme"></div>
+  </div>
+
+  <div class="segment" id="wahl-oktave">
+    <button type="button" data-wert="genau">Oktave genau</button>
+    <button type="button" data-wert="egal">Oktave egal</button>
+  </div>
+
+  <div class="segment">
+    <button type="button" class="an">Mit Instrument</button>
+    <button type="button" class="gesperrt" disabled>Stilles Üben</button>
+  </div>
+
+  <div class="fueller"></div>
+  <button type="button" class="knopf-los" id="los">Los geht's</button>
+</section>
+
+<!-- ============ Training – Note / Auflösung ============ -->
+<section class="bildschirm note" id="b-note" hidden>
+  <div class="notenkopf">
+    <a href="#training" class="pille">Beenden</a>
+    <span class="fortschritt" id="fortschritt">Töne · Fix · Note 1</span>
+    <button type="button" class="pille" id="skip">Skip<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#15181E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l7 6-7 6M15 6v12"/></svg></button>
+  </div>
+  <div class="stimme-zeile"><div class="stimme-pille" id="stimme-pille">Stimme in Es</div></div>
+  <div class="notenbild" id="notenbild"></div>
+
+  <div class="aufloesung" id="aufloesung" hidden>
+    <div class="gespielt" id="gespielt-zeile" hidden>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C0392B" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      <span id="gespielt">Gespielt: –</span>
+    </div>
+    <div class="karten">
+      <div class="karte-richtig">
+        <span class="etikett">Richtig</span>
+        <span class="richtig-name" id="richtig">–</span>
+        <span class="klingt" id="klingt" hidden>klingt: –</span>
+      </div>
+      <div class="karte-griff">
+        <span class="etikett" id="griff-text">Griff: –</span>
+        <div class="ventile" id="ventile"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fueller"></div>
+  <p class="unten-hinweis" id="unten-hinweis">Noch ohne Mikrofon – mit „Skip“ geht es zur nächsten Note.</p>
+  <button type="button" class="test-knopf" id="loesung-zeigen">Lösung zeigen (nur zum Testen)</button>
+</section>
+
+<script src="config.js"></script>
+<script src="lib/vexflow/vexflow-bravura.js"></script>
+<script src="js/musik.js"></script>
+<script src="js/speicher.js"></script>
+<script src="js/notenbild.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
