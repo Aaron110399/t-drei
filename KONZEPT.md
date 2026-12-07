@@ -102,11 +102,11 @@ Die App schaltet automatisch weiter. Niemand muss das Instrument absetzen, um zu
 4. Weiterschalt-Pause: 0,8 s im Übungsmodus (fester Wert, im Test justiert), 0,1 s im Rush-Modus. Die Pause zählt nicht zur gemessenen Zeit.
 5. Die nächste Note erscheint.
 
-**Neuer Einsatz:** Nach dem Weiterschalten wertet die App erst einen neuen Einsatz (Pegeleinbruch, dann wieder Ton). Ein weiterklingender alter Ton wird ignoriert und zählt nicht als Fehler.
+**Neuer Einsatz:** Nach dem Weiterschalten wertet die App erst einen neuen Einsatz (Pegeleinbruch, dann wieder Ton). Ein weiterklingender alter Ton wird ignoriert und zählt nicht als Fehler. Ein gebundener Wechsel auf eine andere Tonhöhe zählt ebenfalls als neuer Ton: Die Regel lautet „neuer Einsatz oder Tonwechsel“.
 
 **Keine Wiederholung im Rush-Modus:** Zwei aufeinanderfolgende Aufgaben haben nie dieselbe klingende Tonhöhe, auch nicht enharmonisch verwechselt (Fis/Ges) oder über verschiedene Transpositionen im Flex-Modus.
 
-**Erster Versuch (Rush-Punkte):** Der erste neue Einsatz nach dem Erscheinen der Note. Wer gebunden chromatisch sucht, verliert den Punkt schon mit dem ersten Ton.
+**Erster Versuch (Rush-Punkte):** Der erste neue Einsatz nach dem Erscheinen der Note. Gewertet wird der erste stabile Ton dieses Einsatzes; kurzes Anblasen von unten davor zählt nicht. Wer gebunden chromatisch sucht, verliert den Punkt schon mit dem ersten Ton.
 
 ### Auflösung
 
@@ -119,7 +119,7 @@ Sie erscheint sofort beim ersten falschen Ton und zeigt:
 
 Weiter geht es erst, wenn der richtige Ton gespielt wurde. Stimmung und Note bleiben dabei exakt an derselben Stelle stehen wie vorher; die Auflösung erscheint nur darunter. Nichts darf springen. Der Notenbereich hat deshalb eine feste Höhe, die Platz für den ganzen Tonumfang lässt (bis zu 2 Hilfslinien oben für c''' und 3 unten für fis) sowie für Vorzeichen vor der Note. Die fünf Notenlinien stehen immer an derselben Stelle, egal welche Note kommt.
 
-**Skip:** In allen Training-Stufen (nicht im Rush) steht oben rechts der Knopf „Skip“, auf dem Notenbildschirm und in der Auflösung. Er springt sofort zur nächsten Aufgabe, ohne Neustart oder Weiterschalt-Pause. Vorschlag zur Wertung: Die Aufgabe zählt in der Trefferquote als nicht gelöst, ihre Zeit fließt nicht in die Reaktionszeit ein.
+**Skip:** In allen Training-Stufen (nicht im Rush) steht oben rechts der Knopf „Skip“, auf dem Notenbildschirm und in der Auflösung. Er springt sofort zur nächsten Aufgabe, ohne Neustart oder Weiterschalt-Pause. Wertung: Die Aufgabe zählt in der Trefferquote als nicht gelöst, ihre Zeit fließt nicht in die Reaktionszeit ein.
 
 ### Phrasen (Stufe 2 und 3)
 
@@ -127,7 +127,7 @@ Weiter geht es erst, wenn der richtige Ton gespielt wurde. Stimmung und Note ble
 - Live-Rückmeldung: Jede richtige Note wird beim Spielen grün.
 - Beim ersten falschen Ton wird diese Note rot, daneben klein „gespielt: Fis“.
 - Danach ignoriert die App alles, bis der Pegel mindestens 1 s unter der Schwelle bleibt. Dann beginnt die Phrase von vorn.
-- Ein fehlgeschlagener Durchgang zählt als ein Fehler, egal was danach gespielt wurde.
+- Ein fehlgeschlagener Durchgang zählt als ein Fehler, egal was danach gespielt wurde. Ein nur verpasster Ton (von der Erkennung nicht gehört) ist kein Fehler: Passt der nächste erkannte Ton zum übernächsten Sollton, wird der fehlende grau markiert und es geht weiter. Höchstens ein Ton am Stück darf fehlen, nie der erste oder letzte.
 - Nach einer vollständig richtigen Phrase folgt dieselbe Weiterschalt-Pause wie bei Einzeltönen.
 
 ## Tonerkennung
@@ -136,15 +136,21 @@ Die Erkennung muss Orchesterstellen im Originaltempo bewältigen: Pflicht sind S
 
 | Parameter | Wert | Festgelegt |
 | --- | --- | --- |
-| Toleranz | ±40 Cent um den Sollton, Referenz a' = 440 Hz (442 und 443 Hz liegen mit +8 bzw. +12 Cent darin) | jetzt |
+| Toleranz | ±40 Cent um den Sollton, Referenz a' = 440 Hz (442 und 443 Hz liegen mit +8 bzw. +12 Cent darin); die Mitte wird automatisch nachgestimmt (siehe unten) | jetzt |
 | Oktave | muss stimmen; in Stufe 1 optional tolerant, im Rush-Modus immer streng (vergleichbare Highscores) | jetzt |
-| Stabilität | Ton zählt nach ca. 30 ms stabiler Tonhöhe | nach Test |
-| Tonwiederholung | Pegel fällt mindestens ca. 15 ms auf die Hälfte (−6 dB) des laufenden Tons oder tiefer, dann steigt er wieder | nach Test |
+| Stabilität | Profil Einzelton ca. 35–40 ms, Profil Passage 25 ms (aus dem Test), jeweils in einem Band von 30 Cent; Fangbereich 45 Cent um einen Halbton | nach Test |
+| Tonwiederholung | Pegel fällt kurz (Profil Passage: gemessen ab 4 ms; Profil Einzelton: unempfindlicher) auf die Hälfte (−6 dB) des laufenden Tons oder tiefer, dann steigt er wieder | nach Test |
 | Tonwechsel | ein neuer Tonhöhenwert reicht, keine Lücke nötig (gebundenes Spiel) | – |
 | Neustart einer Phrase | Pegel mindestens 1 s unter der Schwelle | nach Test |
 | Weiterschalt-Pause | 0,8 s Übungsmodus, 0,1 s Rush | nach Test |
 
 Nutzer ändern keinen dieser Werte. „Nach Test“ heißt: im Erkennungstest ermitteln und danach fest übernehmen.
+
+**Zwei Profile:** Die Werte gibt es in config.js zweimal. Das Profil **Einzelton** gilt für Stufe 1, Rush und den Phrasen-Neustart: robust gegen Ansatzgeräusche, Ventil-Zwischentöne und Anblasen; etwas mehr Verzögerung stört dort nicht. Das Profil **Passage** gilt für Melodien und Orchesterstellen: schnell genug für Läufe, dafür empfindlicher.
+
+**Automatische Nachstimmung:** Der Erkennungstest zeigte reale Abweichungen von −40 bis +44 Cent (ohne Dämpfer zu tief, mit Dämpfer zu hoch). Die App merkt sich deshalb die mittlere Abweichung der letzten richtig erkannten Töne und verschiebt die Mitte der Toleranz entsprechend, begrenzt auf ±35 Cent. Die Toleranz von ±40 Cent gilt um diese verschobene Mitte. So sind tiefe Stimmung, Dämpfer und 442/443-Hz-Orchester abgedeckt, ohne dass der Nutzer etwas einstellt.
+
+**Stand nach dem Erkennungstest (Phase 1):** Gestoßenes Spiel und Tonwiederholungen im normalen Tempo werden zuverlässig erkannt, Verzögerung ca. 40–50 ms. Die Pflicht-Abnahme (107 ms) ist mit echter Trompete noch nicht bestätigt; Doppelzunge und sehr schnelles Legato sind die Schwachpunkte. Einzeltöne (Phasen 2–4) hängen davon nicht ab; der gründliche Nachtest folgt vor Phase 5.
 
 **Benchmark (Dauer pro Ton):**
 
@@ -215,7 +221,7 @@ Die App zeigt den Fortschritt pro Instrument und Transposition, getrennt nach In
 | Kennzahl | Definition |
 | --- | --- |
 | Fehlerquote | Anteil der Aufgaben mit mindestens einem falschen Ton bzw. einem fehlgeschlagenen Phrasen-Durchgang |
-| Ø Zeit bis richtig | vom Erscheinen der Aufgabe bis zur Wertung „richtig“, Korrekturen eingeschlossen, ohne Weiterschalt-Pause |
+| Ø Zeit bis richtig | vom Erscheinen der Aufgabe bis zum Beginn des richtigen Tons (aus den Samples zurückgerechnet, nicht der spätere Erkennungszeitpunkt), Korrekturen eingeschlossen, ohne Weiterschalt-Pause |
 | Rush-Highscore | beste Punktzahl je Instrument und Transpositionsauswahl, in drei getrennten Listen: gespielt, still mit Griff, still mit Notenname |
 
 **Rohdaten von Anfang an speichern:** Die App speichert jede Aufgabe einzeln (Zeitpunkt, Instrument, Transposition, Note, Anzahl der Versuche, Zeit). So lassen sich spätere Auswertungen und gezieltes Wiederholen schwacher Töne ohne Umbau ergänzen.
@@ -241,12 +247,12 @@ Das größte Risiko ist die Tonerkennung im Tempo. Deshalb steht sie am Anfang. 
 
 **Gestaltung (vorgezogen, parallel zu Phase 1):** Name, Begriffsliste für alle Texte in der App und Layouts der wichtigsten Bildschirme. Muss vor Phase 2 fertig sein. Gewählt ist Layout-Variante A (sachlich): Hochformat, hellgrauer Hintergrund, Akzent in Blautönen; Training und Rush im Hauptmenü in zwei Blau-Abstufungen. Der Name muss vor dem ersten Teilen feststehen, weil er in der Web-Adresse steckt.
 
-1. **Erkennungstest und Hosting:** Eine Testseite zeigt live Tonhöhe, Cent-Abweichung, Pegel und erkannte Einsätze. Sie wird sofort gehostet, weil das Mikrofon am Handy HTTPS braucht. Test mit Läufen, Tonwiederholungen und Doppelzunge in mehreren Tempi; Parameter justieren. **Abnahme:** Sechzehntel bei Viertel = 140 werden zuverlässig erkannt.
-2. **Übungsmodus Stufe 1, Fix:** Einstellungen, Notenanzeige, Prüfung, Auflösung mit Griff, Weiterschalten, Tonumfänge.
+1. **Erkennungstest und Hosting:** Eine Testseite zeigt live Tonhöhe, Cent-Abweichung, Pegel und erkannte Einsätze. Sie wird sofort gehostet, weil das Mikrofon am Handy HTTPS braucht. Test mit Läufen, Tonwiederholungen und Doppelzunge in mehreren Tempi; Parameter justieren. **Abnahme:** Sechzehntel bei Viertel = 140 werden zuverlässig erkannt. Stand: gebaut und getestet; Abnahme vorläufig, Testseite bleibt unter /erkennungstest/.
+2. **Übungsmodus Stufe 1, Fix:** Einstellungen, Notenanzeige, Prüfung, Auflösung mit Griff, Weiterschalten, Tonumfänge. Dazu Profil Einzelton, automatische Nachstimmung und ein Aufnahme-Knopf, um echtes Spiel als Testmaterial zu sammeln.
 3. **Flex, Rush-Modus und Statistik.**
 4. **Stilles Üben:** Eingabe per Griff oder Notenname.
-5. **Stufe 2:** Melodie-Generator und Phrasen-Logik (Reihenfolge, Live-Rückmeldung, Neustart).
-6. **Stufe 3:** MusicXML-Import, Metadaten, Filter nach Instrument, erste Orchesterstellen. **Erinnerung:** Vor Beginn dieser Phase mit Claude die Liste der Orchesterstellen erarbeiten.
+5. **Stufe 2:** Vorher Nachtest der Erkennung: ohne Dämpfer, gestimmt, Metronom Viertel = 140, je genau 16 Töne gebunden, gestoßen, ein Ton gestoßen, Doppelzunge; zusätzlich Android und Start vom Homescreen; Auswertung auch an den gesammelten Aufnahmen. Dann Melodie-Generator und Phrasen-Logik (Reihenfolge, Live-Rückmeldung, Neustart).
+6. **Stufe 3:** MusicXML-Import, Metadaten, Filter nach Instrument, erste Orchesterstellen. **Erinnerung:** Vor Beginn dieser Phase mit Claude die Liste der Orchesterstellen erarbeiten. Stellen mit Doppelzunge erst, wenn der Nachtest das trägt.
 7. **Test im Freundeskreis** und Feedback sammeln.
 
 **Arbeitsweise:** Claude Code bekommt dieses Dokument als Grundlage und baut immer nur eine Phase. Die technischen Werte (Pausen, Schwellen) stehen an einer zentralen Stelle im Code. So lassen sie sich nach dem Erkennungstest leicht anpassen und dann fest übernehmen.
