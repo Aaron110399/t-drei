@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>T³ – Einstellungen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#15181E}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F2F4F7; padding: 56px 24px 32px; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="Main.dc.html" aria-label="Zurück zum Start" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15181E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <h1 style="margin: 0; font-size: 26px; font-weight: 700">Einstellungen</h1>
+  </div>
+  <section style="display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-size: 15px; font-weight: 600; color: #5B6270">Meine Grund-Lesart:</h2>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; padding: 4px; background: #E4E8EE; border-radius: 14px">
+      <sc-for list="{{reads}}" as="r" hint-placeholder-count="2">
+        <button onClick="{{r.pick}}" style="{{r.style}}">{{r.label}}</button>
+      </sc-for>
+    </div>
+  </section>
+  <section style="display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-size: 15px; font-weight: 600; color: #5B6270">Ich spiele auf:</h2>
+    <div style="display: flex; flex-direction: column; border: 1px solid #E3E6EB; border-radius: 14px; overflow: hidden">
+      <sc-for list="{{instruments}}" as="i" hint-placeholder-count="6">
+        <button onClick="{{i.pick}}" style="{{i.style}}">
+          <span>{{i.label}}</span>
+          <sc-if value="{{i.selected}}" hint-placeholder-val="{{false}}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F56C3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+          </sc-if>
+        </button>
+      </sc-for>
+    </div>
+  </section>
+  <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5B6270">Die Transposition wählst du beim Start eines Trainings.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { read: 'C', inst: 'Trompete in B' }; }
+  renderVals() {
+    const seg = (on) => 'min-height: 44px; border: none; border-radius: 10px; font-size: 18px; font-weight: 600; ' + (on ? 'background: #FFFFFF; color: #15181E; box-shadow: 0 1px 3px rgba(0,0,0,0.12)' : 'background: transparent; color: #5B6270');
+    const reads = ['C', 'B'].map((v) => ({ label: v, style: seg(this.state.read === v), pick: () => this.setState({ read: v }) }));
+    const list = ['Trompete in B', 'Trompete in C', 'Trompete in D', 'Trompete in Es', 'Piccolo in A', 'Piccolo in B'];
+    const instruments = list.map((v, idx) => ({
+      label: v,
+      selected: this.state.inst === v,
+      style: 'display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 16px; border: none; text-align: left; font-size: 16px; ' + (idx < list.length - 1 ? 'border-bottom: 1px solid #E3E6EB; ' : '') + (this.state.inst === v ? 'background: #EEF3FC; font-weight: 600; color: #15181E' : 'background: #FFFFFF; color: #15181E'),
+      pick: () => this.setState({ inst: v })
+    }));
+    return { reads, instruments };
+  }
+}
+</script>
+</body>
+</html>

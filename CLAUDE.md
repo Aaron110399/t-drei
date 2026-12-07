@@ -1,0 +1,41 @@
+# CLAUDE.md – Arbeitsregeln für T³ (T-drei)
+
+## Kommunikation
+- Immer **Deutsch** sprechen und schreiben (Antworten, Code-Kommentare, Commit-Nachrichten, Texte in der App).
+- Der Projektinhaber ist Trompeter und kein Programmierer. Jeden Schritt, den er selbst ausführen muss, mit genauen Klicks erklären (welche Seite, welcher Knopf, was er danach sieht).
+- In kleinen Schritten arbeiten. Nach jedem Schritt sagen, was er tun oder testen soll.
+- **Vor größeren Entscheidungen nachfragen** (z. B. neue Bibliothek, Änderung am Konzept, andere Ordnerstruktur, Abweichung vom Layout).
+
+## Grundlagen
+- `KONZEPT.md` ist die verbindliche Arbeitsgrundlage. Vor jeder Phase den passenden Abschnitt lesen.
+- `layouts/` enthält die abgestimmten Bildschirm-Entwürfe (siehe `layouts/README.md`). Sie sind verbindliche Vorlage für Aufbau, Farben, Abstände, Schriftgrößen und Texte, aber **kein lauffähiger Code** – nicht einbinden, sondern nachbauen.
+
+## Phasen
+- Immer **nur eine Phase** umsetzen (Reihenfolge laut KONZEPT.md, Abschnitt „Umsetzungsreihenfolge“).
+- Nichts aus späteren Phasen vorwegbauen. Jede Phase endet mit einem Test auf dem Handy des Inhabers.
+- Stand: Phase 1 (Erkennungstest und Hosting).
+
+## Technik
+- Reines HTML, CSS und JavaScript, **ohne Build-Tools**, ohne npm-Pflicht. Die Seite muss direkt über GitHub Pages laufen.
+- Externe Bibliotheken nur nach Rückfrage; wenn, dann als Datei im Repository (die App soll später offline laufen).
+- Mikrofon nur nach Antippen starten (iPhone). Beim Zugriff `echoCancellation`, `noiseSuppression` und `autoGainControl` auf `false`.
+- Muss auf iPhone (Safari) und Android (Chrome) funktionieren.
+
+## Zentrale Werte
+- **Alle technischen Werte** (Schwellen, Zeiten, Toleranzen, Pausen, Referenzton) stehen ausschließlich in `config.js`. Keine Zahlenwerte dieser Art verstreut im Code.
+- Die Schieberegler auf der Erkennungstest-Seite gibt es nur in Phase 1. Ermittelte Werte werden danach fest in `config.js` übernommen.
+
+## Begriffe und Texte
+- Texte in der App exakt so verwenden wie in KONZEPT.md, Tabelle „Begriffe in der App“ (z. B. „Meine Grund-Lesart“, „Stimme in Es“, „Los geht's“, „Skip“).
+- Interne Konzeptbegriffe (Muttersprache, Übungsmodus, Einzeltöne, Fehlerquote) erscheinen **nie** in der App.
+- Notennamen deutsch in Helmholtz-Schreibweise: c, cis, es, b, h; Oktaven c, c', c'', c'''; Großbuchstaben nur für die große Oktave.
+
+## Layout-Regeln (aus layouts/README.md)
+- Handy, Hochformat (Entwurfsgröße 390 × 844 px).
+- Hintergrund hellgrau `#F2F4F7`, Karten und Knöpfe weiß, Akzent Blau `#1F56C3`, Schrift Inter.
+- Training – Note und Training – Auflösung: Kopfzeile, „Stimme in …“ und Notensystem stehen pixelgenau an derselben Stelle. Die Auflösung erscheint nur darunter.
+- Das Notensystem hat eine feste Höhe mit Platz für 2 Hilfslinien oben, 3 unten und ein Vorzeichen. Es verschiebt sich nie.
+- Notenschlüssel und Noten in den Entwürfen sind nur skizziert; in der App kommt eine echte Notensatz-Bibliothek zum Einsatz.
+
+## Git
+- Commit-Nachrichten auf Deutsch, kurz und verständlich.

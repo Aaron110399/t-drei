@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F4F7">
+<title>T³ – Erkennungstest</title>
+<link rel="stylesheet" href="test.css">
+</head>
+<body>
+<main>
+  <header class="kopf">
+    <h1>T<span class="hoch">3</span></h1>
+    <p>Erkennungstest</p>
+  </header>
+
+  <section class="karte">
+    <button id="start" class="knopf-haupt" type="button">Mikrofon starten</button>
+    <p id="status" class="hinweis">Tippe auf „Mikrofon starten“ und erlaube den Zugriff.</p>
+    <p id="fehler" class="fehler" hidden>T³ braucht dein Mikrofon, um zu hören, was du spielst.</p>
+  </section>
+
+  <section class="karte live">
+    <div class="live-oben">
+      <div>
+        <div class="etikett">Ton</div>
+        <div id="tonname" class="tonname">–</div>
+      </div>
+      <div class="rechts">
+        <div class="etikett">Frequenz</div>
+        <div id="frequenz" class="wert">– Hz</div>
+        <div class="etikett">Abweichung zu a' = <span id="refA">440</span> Hz</div>
+        <div id="cent" class="wert">– Cent</div>
+      </div>
+    </div>
+
+    <div class="skala-titel"><span>−50</span><span>Cent</span><span>+50</span></div>
+    <div class="centbalken">
+      <div id="toleranz" class="toleranz"></div>
+      <div class="mitte"></div>
+      <div id="centzeiger" class="centzeiger" hidden></div>
+    </div>
+
+    <div class="skala-titel"><span>Pegel</span><span id="pegelwert">– dB</span></div>
+    <div class="pegelbalken">
+      <div id="pegel" class="pegel"></div>
+      <div id="schwellmarke" class="schwellmarke"></div>
+    </div>
+
+    <div class="erkannt-zeile">
+      <div id="erkannt" class="erkannt">
+        <div class="etikett">Zuletzt erkannt</div>
+        <div id="erkanntName" class="erkannt-name">–</div>
+      </div>
+      <div class="zaehler">
+        <div class="etikett">Erkannte Töne</div>
+        <div id="anzahl" class="zaehler-zahl">0</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="karte">
+    <div class="titelzeile">
+      <h2>Protokoll</h2>
+    </div>
+    <div class="knopfreihe">
+      <button id="kopieren" type="button" class="knopf">Protokoll kopieren</button>
+      <button id="leeren" type="button" class="knopf">Leeren</button>
+    </div>
+    <p id="kopiertHinweis" class="hinweis" hidden>Kopiert. Du kannst es jetzt z. B. in eine Nachricht einfügen.</p>
+    <div class="tabelle-rahmen">
+      <table>
+        <thead>
+          <tr><th>Nr.</th><th>Zeit (s)</th><th>Ton</th><th>Hz</th><th>Cent</th><th>Dauer (ms)</th><th>Abstand (ms)</th><th>Art</th></tr>
+        </thead>
+        <tbody id="protokoll"></tbody>
+      </table>
+    </div>
+    <p class="hinweis klein">Zeit: ab Start. Abstand: vom Beginn des vorigen Tons bis zum Beginn dieses Tons (Sechzehntel bei Viertel = 140 → ca. 107 ms).
+      Art: Einsatz = neuer Anstoß · Wiederholung = gleicher Ton nach Pegeleinbruch · Wechsel = gebunden.</p>
+  </section>
+
+  <section class="karte">
+    <div class="titelzeile">
+      <h2>Werte zum Ausprobieren</h2>
+      <button id="standard" type="button" class="knopf klein">Standardwerte</button>
+    </div>
+    <p class="hinweis">Nur für diese Testphase. Die Werte wirken sofort. Gute Werte trage ich danach fest ein.</p>
+    <div id="regler"></div>
+  </section>
+
+  <section class="karte">
+    <h2>Technik</h2>
+    <p id="technik" class="hinweis klein">Noch nicht gestartet.</p>
+  </section>
+</main>
+
+<script src="../config.js"></script>
+<script src="../js/tonerkennung.js"></script>
+<script src="test.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>T³ – Statistik</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#15181E}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F2F4F7; padding: 56px 24px 32px; display: flex; flex-direction: column; gap: 20px">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="Main.dc.html" aria-label="Zurück zum Start" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15181E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <h1 style="margin: 0; font-size: 26px; font-weight: 700">Statistik</h1>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; gap: 6px; flex-wrap: wrap">
+      <sc-for list="{{insts}}" as="i" hint-placeholder-count="6">
+        <button onClick="{{i.pick}}" aria-pressed="{{i.on}}" style="{{i.style}}">{{i.label}}</button>
+      </sc-for>
+    </div>
+    <p style="margin: 0; font-size: 13px; color: #5B6270">Jedes Instrument hat eigene Werte · Beispielwerte</p>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+      <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 14px">
+        <div style="display: flex; align-items: baseline; justify-content: space-between">
+          <span style="font-size: 17px; font-weight: 600">Stimme in {{r.key}}</span>
+          <span style="font-size: 13px; color: #5B6270">Rush-Rekord <b style="color: #15181E">{{r.rush}}</b></span>
+        </div>
+        <div style="height: 6px; background: #EDF0F3; border-radius: 3px; overflow: hidden">
+          <div style="{{r.bar}}"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 13px; color: #5B6270">
+          <span><b style="color: #15181E">{{r.quote}} %</b> sofort richtig</span>
+          <span>Reaktionszeit <b style="color: #15181E">Ø {{r.time}} s</b></span>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+  <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5B6270">Rush-Rekorde gibt es getrennt für gespielt, still mit Griff und still mit Tonname.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { inst: 'Trp. in B' }; }
+  renderVals() {
+    const insts = ['Trp. in B', 'Trp. in C', 'Trp. in D', 'Trp. in Es', 'Picc. in A', 'Picc. in B'].map((v) => {
+      const on = this.state.inst === v;
+      return { label: v, on: on ? 'true' : 'false', pick: () => this.setState({ inst: v }), style: 'min-height: 36px; padding: 0 12px; border-radius: 18px; font-size: 13px; font-weight: 600; ' + (on ? 'border: 1px solid #1F56C3; background: #1F56C3; color: #FFFFFF' : 'border: 1px solid #E3E6EB; background: #FFFFFF; color: #15181E') };
+    });
+    const data = [
+      { key: 'A', quote: 72, time: '1,9', rush: 21 },
+      { key: 'C', quote: 91, time: '1,1', rush: 34 },
+      { key: 'D', quote: 85, time: '1,4', rush: 29 },
+      { key: 'Es', quote: 78, time: '1,7', rush: 24 },
+      { key: 'F', quote: 64, time: '2,3', rush: 17 }
+    ];
+    return { insts, rows: data.map((d) => ({ ...d, bar: 'height: 6px; width: ' + d.quote + '%; background: #1F56C3; border-radius: 3px' })) };
+  }
+}
+</script>
+</body>
+</html>
