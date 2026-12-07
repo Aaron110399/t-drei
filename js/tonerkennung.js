@@ -246,25 +246,37 @@
       }
 
       // ---- Stabilität ----
+      // Ein Ton zählt erst, wenn die Tonhöhe über stabilMs in einem schmalen Band
+      // (stabilBreiteCent) bleibt. Gleitende Übergänge (Ventilwechsel, Anblasen von unten)
+      // fallen so heraus.
       if (midiF === null) {
         this.kandidat = null;
       } else {
-        var grenze = 0.5 + c.hystereseCent / 100;
-        if (this.kandidat && Math.abs(midiF - this.kandidat.midi) <= grenze) {
-          this.kandidat.frequenzen.push(erg.frequenz);
-        } else {
-          this.kandidat = { midi: Math.round(midiF), seit: tAnfang, frequenzen: [erg.frequenz] };
-        }
-        var stabilMs = t - this.kandidat.seit;
-        if (stabilMs >= c.stabilMs) {
+        var k = this.kandidat || (this.kandidat = { bilder: [] });
+        k.bilder.push({ tA: tAnfang, m: midiF, f: erg.frequenz });
+        // vorne kürzen, bis das Band schmal genug ist …
+        while (k.bilder.length > 1 && spannweite(k.bilder) * 100 > c.stabilBreiteCent) k.bilder.shift();
+        // … und nur das letzte Stabilitätsfenster behalten
+        while (k.bilder.length > 1 && t - k.bilder[1].tA >= c.stabilMs) k.bilder.shift();
+
+        if (t - k.bilder[0].tA >= c.stabilMs) {
+          var mMed = median(k.bilder.map(function (b) { return b.m; }));
+          var neuMidi = Math.round(mMed);
+          var imFang = Math.abs(mMed - neuMidi) * 100 <= c.fangCent;
+          k.midi = neuMidi;
+          k.seit = k.bilder[0].tA;
+          k.frequenzen = k.bilder.map(function (b) { return b.f; });
+
           if (!this.ton || this.bereit) {
-            this.tonBeginnen(this.ton ? 'Wiederholung' : 'Einsatz', db);
-            info.ereignis = 'ton';
-          } else if (this.kandidat.midi !== this.ton.midi) {
+            if (imFang) {
+              this.tonBeginnen(this.ton ? 'Wiederholung' : 'Einsatz', db);
+              info.ereignis = 'ton';
+            }
+          } else if (Math.abs(mMed - this.ton.midi) <= 0.5 + c.hystereseCent / 100) {
+            this.ton.frequenzen.push(erg.frequenz);   // gleicher Ton klingt weiter
+          } else if (imFang) {
             this.tonBeginnen('Wechsel', db);
             info.ereignis = 'ton';
-          } else {
-            this.ton.frequenzen.push(erg.frequenz);
           }
         }
       }
@@ -309,6 +321,16 @@
     ton.cent = T3Noten.cent(ton.frequenz, this.cfg.referenzA);
     if (this.rueckrufe.beiTonEnde) this.rueckrufe.beiTonEnde(ton);
   };
+
+  // Abstand zwischen höchstem und tiefstem Tonhöhenwert (in Halbtönen)
+  function spannweite(bilder) {
+    var min = Infinity, max = -Infinity;
+    for (var i = 0; i < bilder.length; i++) {
+      if (bilder[i].m < min) min = bilder[i].m;
+      if (bilder[i].m > max) max = bilder[i].m;
+    }
+    return max - min;
+  }
 
   function median(liste) {
     var s = liste.slice().sort(function (a, b) { return a - b; });
