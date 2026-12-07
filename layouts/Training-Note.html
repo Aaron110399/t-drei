@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>T³ – Training, Note</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Music&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#15181E}
+a{color:inherit;text-decoration:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F2F4F7; padding: 56px 24px 40px; display: flex; flex-direction: column">
+  <div style="display: flex; align-items: center; justify-content: space-between; height: 44px">
+    <a href="Training-Setup.dc.html" style="display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px; background: #FFFFFF; font-size: 15px; font-weight: 600">Beenden</a>
+    <span style="font-size: 13px; color: #5B6270">Töne · Fix · Note 7</span>
+    <a href="Training-Note.dc.html" style="display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 14px 0 16px; border-radius: 22px; background: #FFFFFF; font-size: 15px; font-weight: 600">Skip<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#15181E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l7 6-7 6M15 6v12"/></svg></a>
+  </div>
+  <div style="display: flex; align-items: center; justify-content: center; height: 56px; margin-top: 80px">
+    <div style="padding: 10px 22px; border-radius: 999px; background: #DCE7FB; font-size: 28px; font-weight: 700; color: #1F56C3">Stimme in Es</div>
+  </div>
+  <svg width="342" height="260" viewBox="0 0 342 260" style="display: block; margin-top: 16px; flex-shrink: 0" role="img" aria-label="Notierte Note im Violinschlüssel">
+    <g stroke="#15181E" stroke-width="2">
+      <line x1="8" y1="72" x2="334" y2="72"/><line x1="8" y1="96" x2="334" y2="96"/><line x1="8" y1="120" x2="334" y2="120"/><line x1="8" y1="144" x2="334" y2="144"/><line x1="8" y1="168" x2="334" y2="168"/>
+    </g>
+    <text x="14" y="158" font-family="Noto Music" font-size="132" fill="#15181E">𝄞</text>
+    <g stroke-width="2">
+      <line x1="188" y1="48" x2="232" y2="48" stroke="{{l10}}"/><line x1="188" y1="24" x2="232" y2="24" stroke="{{l12}}"/>
+      <line x1="188" y1="192" x2="232" y2="192" stroke="{{lm2}}"/><line x1="188" y1="216" x2="232" y2="216" stroke="{{lm4}}"/><line x1="188" y1="240" x2="232" y2="240" stroke="{{lm6}}"/>
+    </g>
+    <text x="164" y="{{accY}}" font-family="Noto Music" font-size="44" fill="{{noteColor}}">{{acc}}</text>
+    <ellipse cx="210" cy="{{noteY}}" rx="15" ry="11" transform="{{noteRot}}" fill="{{noteColor}}"/>
+    <line x1="{{stemX}}" y1="{{stemY1}}" x2="{{stemX}}" y2="{{stemY2}}" stroke="{{noteColor}}" stroke-width="3"/>
+  </svg>
+
+  <div style="flex-grow: 1"></div>
+  <div style="display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; font-size: 15px; color: #5B6270">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5B6270" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    <span>Ich höre zu …</span>
+    <div style="display: flex; align-items: flex-end; gap: 3px; height: 18px">
+      <div style="width: 4px; height: 6px; background: #1F56C3; border-radius: 2px"></div>
+      <div style="width: 4px; height: 12px; background: #1F56C3; border-radius: 2px"></div>
+      <div style="width: 4px; height: 18px; background: #1F56C3; border-radius: 2px"></div>
+      <div style="width: 4px; height: 10px; background: #C9D6F2; border-radius: 2px"></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"note":{"editor":"enum","options":["Mittellage","Hoch (2 Hilfslinien)","Tief (3 Hilfslinien)"],"default":"Mittellage"},"noteColor":{"editor":"enum","options":["#15181E","#17804A"],"default":"#15181E"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const staff = (step, acc, ink) => {
+      const y = 168 - step * 12;
+      const on = (c) => (c ? '#15181E' : 'transparent');
+      const down = step >= 4;
+      return { noteY: y, noteRot: 'rotate(-20 210 ' + y + ')', noteColor: ink,
+        stemX: down ? 196.5 : 223.5, stemY1: down ? y + 4 : y - 4, stemY2: down ? y + 76 : y - 76,
+        l10: on(step >= 10), l12: on(step >= 12), lm2: on(step <= -2), lm4: on(step <= -4), lm6: on(step <= -6),
+        acc: acc, accY: y + 14 };
+    };
+    const n = this.props.note ?? 'Mittellage';
+    const step = n === 'Hoch (2 Hilfslinien)' ? 12 : (n === 'Tief (3 Hilfslinien)' ? -6 : 7);
+    return staff(step, n === 'Tief (3 Hilfslinien)' ? '♯' : '', this.props.noteColor ?? '#15181E');
+  }
+
+}
+</script>
+</body>
+</html>
