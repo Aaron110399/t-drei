@@ -16,7 +16,7 @@
     <p>TrumpetTranspositionTraining</p>
   </div>
   <a href="#einstellungen" class="einstellzeile">
-    <span>Grund-Lesart <b id="start-lesart">C</b> · <b id="start-instrument">Trp. in B</b></span>
+    <span>Grund-Lesart <b id="start-lesart">C</b> · <b id="start-instrument">B-Trompete</b></span>
     <span class="aendern">Ändern</span>
   </a>
   <div class="kacheln">
@@ -121,12 +121,20 @@
   </div>
 
   <div class="fueller"></div>
-  <p class="unten-hinweis" id="unten-hinweis">Noch ohne Mikrofon – mit „Skip“ geht es zur nächsten Note.</p>
-  <button type="button" class="test-knopf" id="loesung-zeigen">Lösung zeigen (nur zum Testen)</button>
+  <div class="hoeren" id="hoeren">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5B6270" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    <span>Ich höre zu …</span>
+    <div class="pegel-balken" id="pegel-balken" aria-hidden="true"><div></div><div></div><div></div><div></div></div>
+  </div>
+  <p class="unten-hinweis" id="unten-hinweis" hidden>Spiel den richtigen Ton – dann geht es weiter.</p>
+  <p class="mikro-fehler" id="mikro-fehler" hidden>T³ braucht dein Mikrofon, um zu hören, was du spielst.</p>
 </section>
 
 <script src="config.js"></script>
 <script src="lib/vexflow/vexflow-bravura.js"></script>
+<script src="js/tonerkennung.js"></script>
+<script src="js/mikrofon.js"></script>
+<script src="js/pruefung.js"></script>
 <script src="js/musik.js"></script>
 <script src="js/speicher.js"></script>
 <script src="js/notenbild.js"></script>

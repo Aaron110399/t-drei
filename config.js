@@ -27,7 +27,22 @@ var T3_CONFIG = {
   einbruchMinMs: 4,        // ms gemessene Einbruchdauer (Test 7.12.2026: 10 → 4, bei Doppelzunge fehlte etwa jeder zweite Ton)
   referenzGlaettungMs: 40, // ms, wie träge der Pegel des laufenden Tons nachgeführt wird
 
-  // ---------- Aufgaben (Stufe 1 – Töne) ----------
+  // ---------- Profile (KONZEPT.md, „Zwei Profile“) ----------
+  // Die Werte oben sind das Profil „Passage“ (Melodien, Orchesterstellen) und gelten auch im Erkennungstest.
+  // Das Profil „Einzelton“ (Töne, Rush, Phrasen-Neustart) ersetzt diese Werte:
+  profilEinzelton: {
+    stabilMs: 38,          // robuster gegen Ansatzgeräusche, Ventil-Zwischentöne und Anblasen
+    einbruchMinMs: 10,     // unempfindlicher gegen Pegelschwankungen
+    pegelFensterMs: 6
+  },
+
+  // ---------- Automatische Nachstimmung ----------
+  nachstimmungAnzahl: 8,         // Mittelwert über so viele zuletzt erkannte Töne
+  nachstimmungMaxCent: 35,       // die Mitte der Toleranz wird höchstens so weit verschoben
+  nachstimmungFangCent: 50,      // auch knapp verfehlte Töne (bis so weit neben dem Sollton) fließen ein,
+                                 // damit die Nachstimmung bei stark verstimmtem Spiel überhaupt anläuft
+
+    // ---------- Aufgaben (Stufe 1 – Töne) ----------
   notiertTiefsterMidi: 54,       // notiert fis (Konzept: notierter Ton zwischen fis und c''')
   notiertHoechsterMidi: 84,      // notiert c'''
   vorzeichenAnteil: 0.35,        // Anteil der Noten mit Versetzungszeichen

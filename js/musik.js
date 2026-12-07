@@ -27,12 +27,12 @@
   // ---------- Instrumente ----------
   // umfang: klingend (MIDI), notiert: Halbtöne von klingend zur Notation des Instruments
   var INSTRUMENTE = [
-    { id: 'trp-b',  name: 'Trompete in B',  kurz: 'Trp. in B',   umfang: [52, 82], notiert: 2,   picc: false }, // e – b''
-    { id: 'trp-c',  name: 'Trompete in C',  kurz: 'Trp. in C',   umfang: [54, 84], notiert: 0,   picc: false }, // fis – c'''
-    { id: 'trp-d',  name: 'Trompete in D',  kurz: 'Trp. in D',   umfang: [56, 84], notiert: -2,  picc: false }, // gis – c'''
-    { id: 'trp-es', name: 'Trompete in Es', kurz: 'Trp. in Es',  umfang: [57, 84], notiert: -3,  picc: false }, // a – c'''
-    { id: 'picc-a', name: 'Piccolo in A',   kurz: 'Picc. in A',  umfang: [64, 88], notiert: -9,  picc: true },  // e' – e'''
-    { id: 'picc-b', name: 'Piccolo in B',   kurz: 'Picc. in B',  umfang: [65, 88], notiert: -10, picc: true }   // f' – e'''
+    { id: 'trp-b',  name: 'B-Trompete',    kurz: 'B-Trompete',   umfang: [52, 82], notiert: 2,   picc: false }, // e – b''
+    { id: 'trp-c',  name: 'C-Trompete',    kurz: 'C-Trompete',   umfang: [54, 84], notiert: 0,   picc: false }, // fis – c'''
+    { id: 'trp-d',  name: 'D-Trompete',    kurz: 'D-Trompete',   umfang: [56, 84], notiert: -2,  picc: false }, // gis – c'''
+    { id: 'trp-es', name: 'Es-Trompete',   kurz: 'Es-Trompete',  umfang: [57, 84], notiert: -3,  picc: false }, // a – c'''
+    { id: 'picc-a', name: 'A-Piccolo',     kurz: 'A-Piccolo',  umfang: [64, 88], notiert: -9,  picc: true },  // e' – e'''
+    { id: 'picc-b', name: 'B-Piccolo',     kurz: 'B-Piccolo',  umfang: [65, 88], notiert: -10, picc: true }   // f' – e'''
   ];
   var PICC_SELTEN_AB = 85; // klingend über c''' (KONZEPT.md: „über c''' seltener“)
   var F_SELTEN_UNTER = 60; // Stimme in F: notiert unter c'
