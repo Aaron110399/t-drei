@@ -35,7 +35,11 @@ Nutzer stellen nur zwei Dinge ein: Muttersprache und Instrument. Die Transpositi
 | E | große Terz höher | e'' |
 | F | reine Quarte höher | f'' |
 
-Der Griff ergibt sich aus dem klingenden Ton und dem Instrument: Die App rechnet den klingenden Ton in die Notation des Instruments um und nimmt den Standardgriff aus der Grifftabelle. Hilfsgriffe werden nicht angezeigt, mit einer Ausnahme: Bei Piccolotrompeten erscheint neben dem Standardgriff auch die Variante mit 4. Ventil, wo es eine gibt (z. B. 13 und 4).
+Der Griff ergibt sich aus dem klingenden Ton und dem Instrument: Die App rechnet den klingenden Ton in die Notation des Instruments um und nimmt den Standardgriff aus der Grifftabelle. Hilfsgriffe werden nicht angezeigt, mit einer Ausnahme: Bei Piccolotrompeten erscheint neben dem Standardgriff auch die Variante mit 4. Ventil, wo es eine gibt (13 und 4, 123 und 24, 124 und 34). Beide Griffe gelten als richtig. Ein kleiner Pfeil hinter jedem Griff zeigt die Intonations-Tendenz: Der Griff mit mehr gedrückten Ventilen klingt eher höher (↑), der andere eher tiefer (↓).
+
+**Piccolotrompeten, tiefe Lage:** Abgefragt wird bis zum tiefsten Griff 1234 (in Piccolo-Notation cis, also klingend h bei B-Piccolo bzw. b bei A-Piccolo). Standardgriffe darunter: f = 14, e = 124, es = 234, d = 134, cis = 1234.
+
+**Piccolo-Schreibweise:** Bei A- und B-Piccolo wählt man in den Einstellungen „hoch notiert“ (die Stimme klingt in der notierten Lage) oder „tief notiert“ (sie klingt eine Oktave höher als notiert).
 
 ## Modi
 
@@ -83,7 +87,8 @@ Diese Texte erscheinen in der App genau so. Interne Begriffe aus diesem Konzept 
 | Kennzeichnung über der Note | Stimme in Es |
 | Falscher Ton | Gespielt: fis' |
 | Auflösung | Richtig: g' · Griff: 1–3 · klingt: f' („klingt“ nur bei B-Lesern) |
-| Piccolo-Griff | Griff: 1–3 oder 4 |
+| Piccolo-Griff | Griff: 1–3 ↑ oder 4 ↓ |
+| Piccolo-Schreibweise (nur bei Piccolo) | Piccolo-Schreibweise: hoch notiert / tief notiert |
 | Phrase nach Fehler | Leider falsch – nochmal probieren |
 | Mikrofon fehlt | T³ braucht dein Mikrofon, um zu hören, was du spielst. |
 | Rush-Ergebnis | 32 Treffer · Neuer Rekord! |
