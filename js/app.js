@@ -576,9 +576,10 @@
       chips.appendChild(b);
     });
 
-    // Gespielte und getippte Aufgaben zählen zusammen
+    // Trefferquote und Reaktionszeit nur aus Aufgaben „Mit Instrument“ (Tippen ist schneller als Spielen);
+    // die stillen Rush-Rekorde stehen getrennt in der Karte.
     var aufgaben = T3Speicher.lesen('t3-aufgaben', []).filter(function (a) {
-      return a.instrument === statistikInstrument;
+      return a.instrument === statistikInstrument && (a.eingabe || 'gespielt') === 'gespielt';
     });
     var rekorde = T3Speicher.lesen('t3-rush-rekorde', {});
     var zeilen = $('statistik-zeilen');
