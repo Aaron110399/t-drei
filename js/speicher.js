@@ -7,12 +7,14 @@
     lesart: 'C',          // Meine Grund-Lesart: C oder B
     instrument: 'trp-b',  // Ich spiele auf
     stimme: 'Es',         // zuletzt gewählte Stimme (Fix)
+    modus: 'fix',         // Fix oder Flex (gilt für Training und Rush)
+    flexStimmen: ['B', 'D', 'Es'], // zuletzt gewählte Stimmen (Flex)
     oktave: 'genau'       // Oktave genau / Oktave egal
   };
 
   function laden() {
     var e = {};
-    for (var k in STANDARD) e[k] = STANDARD[k];
+    for (var k in STANDARD) e[k] = Array.isArray(STANDARD[k]) ? STANDARD[k].slice() : STANDARD[k];
     try {
       var gespeichert = JSON.parse(localStorage.getItem(SCHLUESSEL) || '{}');
       for (var k2 in gespeichert) if (k2 in STANDARD) e[k2] = gespeichert[k2];

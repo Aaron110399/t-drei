@@ -1,4 +1,4 @@
-// T³ – App: Bildschirme, Navigation und Training (Stufe 1 – Töne, Fix)
+// T³ – App: Bildschirme, Navigation, Training (Töne, Fix/Flex), Rush und Statistik
 (function () {
   'use strict';
 
@@ -9,26 +9,40 @@
   var GRUEN = '#17804A', ROT = '#C0392B';
 
   var einst = T3Speicher.laden();
-  // laufendes Training: { stimme, oktave, nummer, notiert, klingend, zustand, startMs, falsch }
+  // laufende Übung (Training oder Rush):
+  //   { art: 'training'|'rush', modus: 'fix'|'flex', stimmen: [..], stimme, oktave, nummer,
+  //     notiert, klingend, zustand, startMs, falsch, erster, treffer, rushStart, rushEnde }
   //   zustand: 'hoeren' (wartet auf den Ton), 'pause' (Weiterschalt-Pause)
+  //   erster: Rush – noch kein Ton zu dieser Aufgabe gewertet (erster Versuch steht aus)
   var training = null;
+  var setupArt = 'training';      // Auswahl-Bildschirm für 'training' oder 'rush'
+  var letztesErgebnis = null;     // für den Rush-Ergebnis-Bildschirm
+  var statistikInstrument = null;
   var erkenner = null;
   var pegelDb = null;
   var pausenTimer = null;
   var nachstimmung = new T3Pruefung.Nachstimmung(CFG, T3Speicher.lesen('t3-nachstimmung', []));
 
-  // ---------- Navigation (über die Adresse: #start, #einstellungen, #training, #note) ----------
-  var BILDSCHIRME = ['start', 'einstellungen', 'training', 'note'];
+  // ---------- Navigation (über die Adresse: #start, #einstellungen, #training, #note, #rush-wahl,
+  //            #rush, #ergebnis, #statistik) ----------
+  var ADRESSEN = ['start', 'einstellungen', 'training', 'note', 'rush-wahl', 'rush', 'ergebnis', 'statistik'];
+  var BILDSCHIRME = ['start', 'einstellungen', 'training', 'note', 'rush', 'ergebnis', 'statistik'];
 
   function zeigen() {
     var ziel = (location.hash || '#start').slice(1);
-    if (BILDSCHIRME.indexOf(ziel) < 0) ziel = 'start';
-    if (ziel === 'note' && !training) ziel = 'training';
-    BILDSCHIRME.forEach(function (b) { $('b-' + b).hidden = b !== ziel; });
+    if (ADRESSEN.indexOf(ziel) < 0) ziel = 'start';
+    if (ziel === 'note' && !(training && training.art === 'training')) ziel = 'training';
+    if (ziel === 'rush' && !(training && training.art === 'rush')) ziel = 'rush-wahl';
+    if (ziel === 'ergebnis' && !letztesErgebnis) ziel = 'start';
+    var bildschirm = ziel === 'rush-wahl' ? 'training' : ziel; // Rush nutzt denselben Auswahl-Bildschirm
+    BILDSCHIRME.forEach(function (b) { $('b-' + b).hidden = b !== bildschirm; });
+    if (ziel !== 'note' && ziel !== 'rush') trainingBeenden();
     if (ziel === 'start') startAnzeigen();
     if (ziel === 'einstellungen') einstellungenAnzeigen();
-    if (ziel === 'training') setupAnzeigen();
-    if (ziel !== 'note') trainingBeenden();
+    if (ziel === 'training') { setupArt = 'training'; setupAnzeigen(); }
+    if (ziel === 'rush-wahl') { setupArt = 'rush'; setupAnzeigen(); }
+    if (ziel === 'ergebnis') ergebnisAnzeigen();
+    if (ziel === 'statistik') statistikAnzeigen();
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', zeigen);
@@ -37,6 +51,9 @@
   function startAnzeigen() {
     $('start-lesart').textContent = einst.lesart;
     $('start-instrument').textContent = M.instrument(einst.instrument).kurz;
+    var rekord = rushRekord(rushSchluessel(einst.instrument, aktuelleStimmen()));
+    $('start-rush').textContent = rekord === null ? (CFG.rushDauerSek + ' Sekunden')
+      : (CFG.rushDauerSek + ' Sekunden · Rekord: ' + rekord + ' Treffer');
   }
 
   // ---------- Einstellungen ----------
@@ -66,42 +83,88 @@
     einstellungenAnzeigen();
   });
 
-  // ---------- Training zusammenstellen ----------
+  // ---------- Training / Rush zusammenstellen ----------
+  // Die gewählten Stimmen: Fix = eine, Flex = zwei oder mehr (in der Reihenfolge A, B, C, D, Es, E, F)
+  function aktuelleStimmen() {
+    if (einst.modus !== 'flex') return [einst.stimme];
+    return M.STIMMEN_REIHE.filter(function (s) { return einst.flexStimmen.indexOf(s) >= 0; });
+  }
+
   function setupAnzeigen() {
+    var rush = setupArt === 'rush';
+    $('setup-titel').textContent = rush ? 'Rush' : 'Training';
+    $('setup-stufen').hidden = rush;      // Rush: nur Töne
+    $('wahl-oktave').hidden = rush;       // Rush: Oktave immer genau
+    segmentMarkieren('wahl-modus', einst.modus);
+    $('modus-hinweis').textContent = einst.modus === 'flex'
+      ? 'Mehrere Stimmungen im Wechsel – wähle zwei oder mehr.' : 'Eine Stimmung.';
+
+    var gewaehlt = aktuelleStimmen();
     var chips = $('wahl-stimme');
     chips.innerHTML = '';
     M.STIMMEN_REIHE.forEach(function (s) {
+      var an = gewaehlt.indexOf(s) >= 0;
       var b = document.createElement('button');
       b.type = 'button';
       b.textContent = s;
-      b.className = s === einst.stimme ? 'an' : '';
-      b.setAttribute('aria-pressed', s === einst.stimme ? 'true' : 'false');
+      b.className = an ? 'an' : '';
+      b.setAttribute('aria-pressed', an ? 'true' : 'false');
       b.addEventListener('click', function () {
-        einst.stimme = s;
+        if (einst.modus === 'flex') {
+          einst.flexStimmen = an ? einst.flexStimmen.filter(function (x) { return x !== s; })
+                                 : einst.flexStimmen.concat(s);
+        } else {
+          einst.stimme = s;
+        }
         T3Speicher.speichern(einst);
         setupAnzeigen();
       });
       chips.appendChild(b);
     });
     segmentMarkieren('wahl-oktave', einst.oktave);
+
+    var bereit = gewaehlt.length >= (einst.modus === 'flex' ? 2 : 1);
+    $('los').classList.toggle('gesperrt', !bereit);
+    $('los').disabled = !bereit;
   }
   segmentVerdrahten('wahl-oktave', function (w) {
     einst.oktave = w;
     T3Speicher.speichern(einst);
     setupAnzeigen();
   });
+  segmentVerdrahten('wahl-modus', function (w) {
+    if (w === einst.modus) return;
+    einst.modus = w;
+    // Beim Wechsel zu Flex bleibt die Fix-Stimme gewählt; beim Wechsel zu Fix die erste der Flex-Stimmen.
+    if (w === 'flex' && einst.flexStimmen.indexOf(einst.stimme) < 0) einst.flexStimmen = einst.flexStimmen.concat(einst.stimme);
+    if (w === 'fix' && einst.flexStimmen.indexOf(einst.stimme) < 0 && einst.flexStimmen.length) {
+      einst.stimme = aktuelleStimmenAus(einst.flexStimmen)[0];
+    }
+    T3Speicher.speichern(einst);
+    setupAnzeigen();
+  });
+  function aktuelleStimmenAus(liste) {
+    return M.STIMMEN_REIHE.filter(function (s) { return liste.indexOf(s) >= 0; });
+  }
 
   $('los').addEventListener('click', function () {
-    training = { stimme: einst.stimme, oktave: einst.oktave, nummer: 0, notiert: null, klingend: null,
-                 zustand: 'hoeren', startMs: 0, falsch: 0 };
+    if (setupArt === 'rush') { rushStarten(); return; }
+    training = neueUebung('training', einst.oktave);
     mikrofonStarten(); // muss direkt im Antippen passieren (iPhone)
     naechsteNote();
     location.hash = '#note';
   });
 
+  function neueUebung(art, oktave) {
+    return { art: art, modus: einst.modus, stimmen: aktuelleStimmen(), stimme: null, oktave: oktave,
+             nummer: 0, notiert: null, klingend: null, zustand: 'hoeren', startMs: 0, falsch: 0,
+             erster: true, treffer: 0, rushStart: null, rushEnde: null };
+  }
+
   // ---------- Mikrofon und Erkennung ----------
   function mikrofonStarten() {
     $('mikro-fehler').hidden = true;
+    $('rush-mikro-fehler').hidden = true;
     T3Mikrofon.starten({
       workletUrl: 'js/mikrofon-worklet.js',
       beiSamples: function (daten) { if (erkenner) erkenner.fuettern(daten); }
@@ -114,11 +177,14 @@
         beiTon: tonGehoert
       });
       if (training) training.startMs = 0; // Zeit der aktuellen Aufgabe ab Mikrofonstart
+      if (training.art === 'rush') rushUhrStarten();
       requestAnimationFrame(pegelZeichnen);
     }).catch(function (e) {
       console.error(e);
       $('mikro-fehler').hidden = false;
       $('hoeren').hidden = true;
+      $('rush-mikro-fehler').hidden = false;
+      $('rush-fuss').hidden = true;
     });
   }
 
@@ -128,6 +194,7 @@
   }
 
   function trainingBeenden() {
+    cancelAnimationFrame(rushUhrFrame);
     training = null;
     erkenner = null;
     pegelDb = null;
@@ -151,6 +218,26 @@
     if (ton.startMs < training.startMs) return; // begann vor dieser Aufgabe
     var erg = T3Pruefung.bewerten(ton, M.midi(training.klingend), training.oktave === 'egal',
       nachstimmung.versatzCent(), CFG);
+    if (training.art === 'rush') {
+      // Punkt nur, wenn der erste gewertete Ton dieser Aufgabe richtig ist.
+      // Auch ein knapp daneben gespielter erster Ton kostet den Punkt.
+      var ersterVersuch = training.erster;
+      training.erster = false;
+      if (erg.knapp) {
+        nachstimmung.hinzufuegen(erg.abweichungCent);
+        T3Speicher.schreiben('t3-nachstimmung', nachstimmung.werte);
+        erkenner.setze('referenzA', referenzMitNachstimmung());
+      }
+      if (erg.richtig) {
+        if (ersterVersuch) training.treffer++;
+        $('rush-treffer').textContent = training.treffer;
+        richtigGespielt(ton);
+      } else if (!erg.knapp) {
+        training.falsch++;
+        T3Notenbild.zeichnen($('rush-notenbild'), training.notiert, ROT);
+      }
+      return;
+    }
     if (erg.knapp) {
       nachstimmung.hinzufuegen(erg.abweichungCent);
       T3Speicher.schreiben('t3-nachstimmung', nachstimmung.werte);
@@ -165,12 +252,13 @@
   }
 
   function richtigGespielt(ton) {
+    var rush = training.art === 'rush';
     training.zustand = 'pause';
-    T3Notenbild.zeichnen($('notenbild'), training.notiert, GRUEN);
+    T3Notenbild.zeichnen($(rush ? 'rush-notenbild' : 'notenbild'), training.notiert, GRUEN);
     aufgabeSpeichern('richtig', ton.startMs - training.startMs);
     pausenTimer = setTimeout(function () {
       if (training) naechsteNote();
-    }, CFG.pauseTrainingMs);
+    }, rush ? CFG.pauseRushMs : CFG.pauseTrainingMs);
   }
 
   function falschGespielt(gespieltMidi) {
@@ -183,11 +271,14 @@
     T3Speicher.aufgabeSpeichern({
       zeitpunkt: new Date().toISOString(),
       stufe: 'toene',
-      modus: 'fix',
+      art: training.art,                       // 'training' oder 'rush'
+      modus: training.modus,                   // 'fix' oder 'flex'
+      stimmen: training.stimmen,
       instrument: einst.instrument,
       lesart: einst.lesart,
       stimme: training.stimme,
       oktave: training.oktave,
+      eingabe: 'gespielt',
       notiert: M.name(training.notiert),
       klingend: M.name(training.klingend),
       falscheToene: training.falsch,
@@ -200,14 +291,26 @@
   // ---------- Training – Note ----------
   function naechsteNote() {
     var inst = M.instrument(einst.instrument);
+    var rush = training.art === 'rush';
     clearTimeout(pausenTimer);
     training.zustand = 'hoeren';
     training.falsch = 0;
+    training.erster = true;
     training.startMs = erkenner ? erkenner.jetztMs() : 0;
     training.nummer++;
-    training.notiert = M.zufallsNote(training.stimme, inst, CFG, training.notiert);
+    // Flex: die Stimme wechselt zufällig zwischen den gewählten
+    var vorher = training.stimme;
+    training.stimme = training.stimmen[Math.floor(Math.random() * training.stimmen.length)];
+    var letzte = vorher === training.stimme ? training.notiert : null;
+    var sperre = rush && training.klingend ? M.midi(training.klingend) : undefined;
+    training.notiert = M.zufallsNote(training.stimme, inst, CFG, letzte, null, sperre);
     training.klingend = M.klingend(training.notiert, training.stimme);
-    $('fortschritt').textContent = 'Töne · Fix · Note ' + training.nummer;
+    if (rush) {
+      $('rush-pille').textContent = 'Stimme in ' + training.stimme;
+      T3Notenbild.zeichnen($('rush-notenbild'), training.notiert, null);
+      return;
+    }
+    $('fortschritt').textContent = 'Töne · ' + (training.modus === 'flex' ? 'Flex' : 'Fix') + ' · Note ' + training.nummer;
     $('stimme-pille').textContent = 'Stimme in ' + training.stimme;
     $('aufloesung').hidden = true;
     $('hoeren').hidden = !$('mikro-fehler').hidden;
@@ -257,9 +360,159 @@
   }
 
   $('skip').addEventListener('click', function () {
+    if (!training) return;
     if (training.zustand === 'hoeren') aufgabeSpeichern('skip', null);
     naechsteNote();
   });
+
+  // ---------- Rush ----------
+  var rushUhrFrame = 0;
+  var RUSH_LISTE = 'gespielt'; // die stillen Listen (Griff, Tonname) kommen mit dem stillen Üben
+
+  function rushStarten() {
+    training = neueUebung('rush', 'genau');
+    $('rush-art').textContent = 'Rush · ' + (training.modus === 'flex' ? 'Flex' : 'Fix');
+    $('rush-treffer').textContent = '0';
+    $('rush-fuss').hidden = false;
+    uhrZeichnen(CFG.rushDauerSek * 1000);
+    mikrofonStarten(); // muss direkt im Antippen passieren (iPhone)
+    naechsteNote();
+    location.hash = '#rush';
+  }
+
+  // Die 45 Sekunden laufen ab dem Moment, in dem das Mikrofon hört.
+  function rushUhrStarten() {
+    training.rushStart = performance.now();
+    training.rushEnde = training.rushStart + CFG.rushDauerSek * 1000;
+    training.startMs = erkenner.jetztMs();
+    rushUhrFrame = requestAnimationFrame(rushTakt);
+  }
+
+  function rushTakt() {
+    if (!training || training.art !== 'rush') return;
+    var rest = training.rushEnde - performance.now();
+    if (rest <= 0) { rushFertig(); return; }
+    uhrZeichnen(rest);
+    rushUhrFrame = requestAnimationFrame(rushTakt);
+  }
+
+  function uhrZeichnen(restMs) {
+    var sek = Math.max(0, Math.ceil(restMs / 1000));
+    $('rush-zeit').textContent = Math.floor(sek / 60) + ':' + ('0' + (sek % 60)).slice(-2);
+    $('rush-rest').style.width = (100 * Math.max(0, restMs) / (CFG.rushDauerSek * 1000)) + '%';
+  }
+
+  function rushFertig() {
+    var schluessel = rushSchluessel(einst.instrument, training.stimmen);
+    var bisher = rushRekord(schluessel);
+    var treffer = training.treffer;
+    letztesErgebnis = {
+      kopf: 'Rush · ' + (training.modus === 'flex' ? 'Flex' : 'Fix') + ' · Stimme in ' + training.stimmen.join(', ') +
+            ' · ' + M.instrument(einst.instrument).kurz,
+      treffer: treffer,
+      bisher: bisher,
+      neu: treffer > 0 && (bisher === null || treffer > bisher)
+    };
+    if (letztesErgebnis.neu) {
+      var rekorde = T3Speicher.lesen('t3-rush-rekorde', {});
+      rekorde[schluessel] = treffer;
+      T3Speicher.schreiben('t3-rush-rekorde', rekorde);
+    }
+    var runden = T3Speicher.lesen('t3-rush', []);
+    runden.push({ zeitpunkt: new Date().toISOString(), instrument: einst.instrument, lesart: einst.lesart,
+                  modus: training.modus, stimmen: training.stimmen, eingabe: RUSH_LISTE, treffer: treffer,
+                  aufgaben: training.nummer - 1 });
+    T3Speicher.schreiben('t3-rush', runden);
+    trainingBeenden();
+    location.hash = '#ergebnis';
+  }
+
+  // Rekord je Instrument, Stimmen-Auswahl und Liste (gespielt / still mit Griff / still mit Tonname)
+  function rushSchluessel(instrument, stimmen) {
+    return instrument + '|' + aktuelleStimmenAus(stimmen).join(',') + '|' + RUSH_LISTE;
+  }
+  function rushRekord(schluessel) {
+    var r = T3Speicher.lesen('t3-rush-rekorde', {})[schluessel];
+    return typeof r === 'number' ? r : null;
+  }
+
+  function ergebnisAnzeigen() {
+    var e = letztesErgebnis;
+    $('ergebnis-kopf').textContent = e.kopf;
+    $('ergebnis-zahl').textContent = e.treffer;
+    $('neuer-rekord').hidden = !e.neu;
+    $('bisher').hidden = e.bisher === null;
+    $('bisher').textContent = 'Bisheriger Rekord: ' + e.bisher;
+  }
+  $('nochmal').addEventListener('click', rushStarten);
+
+  // ---------- Statistik ----------
+  function statistikAnzeigen() {
+    if (!statistikInstrument) statistikInstrument = einst.instrument;
+    var chips = $('statistik-instrumente');
+    chips.innerHTML = '';
+    M.INSTRUMENTE.forEach(function (inst) {
+      var an = inst.id === statistikInstrument;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = inst.kurz;
+      b.className = an ? 'an' : '';
+      b.setAttribute('aria-pressed', an ? 'true' : 'false');
+      b.addEventListener('click', function () { statistikInstrument = inst.id; statistikAnzeigen(); });
+      chips.appendChild(b);
+    });
+
+    var aufgaben = T3Speicher.lesen('t3-aufgaben', []).filter(function (a) {
+      return a.instrument === statistikInstrument && (a.eingabe || 'gespielt') === 'gespielt';
+    });
+    var rekorde = T3Speicher.lesen('t3-rush-rekorde', {});
+    var zeilen = $('statistik-zeilen');
+    zeilen.innerHTML = '';
+
+    M.STIMMEN_REIHE.forEach(function (s) {
+      var liste = aufgaben.filter(function (a) { return a.stimme === s; });
+      var rekord = rekorde[statistikInstrument + '|' + s + '|gespielt'];
+      if (!liste.length && typeof rekord !== 'number') return;
+      // sofort richtig: gelöst ohne falschen Ton; Skip zählt als nicht gelöst
+      var sofort = liste.filter(function (a) { return a.ergebnis === 'richtig' && a.falscheToene === 0; }).length;
+      var quote = liste.length ? Math.round(100 * sofort / liste.length) : null;
+      // Reaktionszeit: nur gelöste Aufgaben, Korrekturen eingeschlossen, ohne Skip
+      var zeiten = liste.filter(function (a) { return a.ergebnis === 'richtig' && typeof a.zeitMs === 'number'; })
+                        .map(function (a) { return a.zeitMs; });
+      var zeit = zeiten.length ? zeiten.reduce(function (x, y) { return x + y; }, 0) / zeiten.length / 1000 : null;
+      zeilen.appendChild(statKarte('Stimme in ' + s, typeof rekord === 'number' ? rekord : '–', quote, zeit));
+    });
+
+    // Flex-Rekorde (Rush mit mehreren Stimmen)
+    Object.keys(rekorde).forEach(function (k) {
+      var teile = k.split('|');
+      if (teile[0] !== statistikInstrument || teile[2] !== 'gespielt' || teile[1].indexOf(',') < 0) return;
+      var karte = document.createElement('div');
+      karte.className = 'stat-karte';
+      karte.innerHTML = '<div class="stat-oben"><span class="stat-titel">Flex · Stimme in ' + teile[1].split(',').join(', ') +
+        '</span><span class="stat-klein">Rush-Rekord <b>' + rekorde[k] + '</b></span></div>';
+      zeilen.appendChild(karte);
+    });
+
+    if (!zeilen.children.length) {
+      var leer = document.createElement('p');
+      leer.className = 'hinweis';
+      leer.textContent = 'Noch keine Werte für dieses Instrument.';
+      zeilen.appendChild(leer);
+    }
+  }
+
+  function statKarte(titel, rekord, quote, zeit) {
+    var karte = document.createElement('div');
+    karte.className = 'stat-karte';
+    karte.innerHTML =
+      '<div class="stat-oben"><span class="stat-titel">' + titel + '</span>' +
+      '<span class="stat-klein">Rush-Rekord <b>' + rekord + '</b></span></div>' +
+      '<div class="stat-balken"><div style="width:' + (quote || 0) + '%"></div></div>' +
+      '<div class="stat-unten"><span><b>' + (quote === null ? '–' : quote) + ' %</b> sofort richtig</span>' +
+      '<span>Reaktionszeit <b>Ø ' + (zeit === null ? '–' : zeit.toFixed(1).replace('.', ',')) + ' s</b></span></div>';
+    return karte;
+  }
 
   // ---------- Hilfen für Segment-Schalter ----------
   function segmentMarkieren(id, wert) {

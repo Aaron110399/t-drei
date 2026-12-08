@@ -119,7 +119,9 @@
   // ---------- Aufgaben ----------
   // Liefert eine zufällige notierte Note für Stufe 1.
   // cfg: T3_CONFIG, letzte: zuletzt notierte Note (wird nicht direkt wiederholt)
-  function zufallsNote(stimme, inst, cfg, letzte, zufall) {
+  // sperrKlingend (Rush): klingende MIDI-Nummer der letzten Aufgabe – diese Tonhöhe kommt nicht direkt
+  // noch einmal, auch nicht enharmonisch oder aus einer anderen Stimme (Flex).
+  function zufallsNote(stimme, inst, cfg, letzte, zufall, sperrKlingend) {
     zufall = zufall || Math.random;
     var normal = [], selten = [];
     for (var o = 2; o <= 6; o++) {
@@ -131,6 +133,7 @@
           var k = midi(klingend(n, stimme));
           if (k < inst.umfang[0] || k > inst.umfang[1]) continue;
           if (letzte && midi(letzte) === m) continue;
+          if (typeof sperrKlingend === 'number' && k === sperrKlingend) continue;
           var istSelten = (stimme === 'F' && m < F_SELTEN_UNTER) || (inst.picc && k >= PICC_SELTEN_AB);
           (istSelten ? selten : normal).push(n);
         }

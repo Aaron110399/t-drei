@@ -176,3 +176,57 @@ h1, h2, p { margin: 0; }
 .pegel-balken div:nth-child(4) { height: 10px; }
 .pegel-balken div.an { background: var(--blau); }
 .mikro-fehler { min-height: 44px; font-size: 15px; font-weight: 600; text-align: center; color: var(--rot); }
+
+/* ---------- Rush ---------- */
+.rush-lauf { padding: 56px 24px 40px; gap: 24px; }
+.rush-anzeige { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.rush-kachel {
+  display: flex; flex-direction: column; gap: 4px; padding: 14px 16px;
+  border-radius: 16px; background: var(--karte);
+}
+.rush-kachel span { font-size: 13px; color: var(--grau); }
+.rush-kachel b { font-size: 40px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.rush-kachel.dunkel { background: var(--text); color: #FFFFFF; }
+.rush-kachel.dunkel span { color: #C9CDD5; }
+.rush-balken { height: 6px; background: #EDF0F3; border-radius: 3px; overflow: hidden; }
+.rush-balken div { width: 100%; height: 6px; background: var(--text); border-radius: 3px; }
+.rush-mitte { flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
+.rush-mitte .notenbild { margin-top: 0; }
+.rush-fuss { text-align: center; font-size: 14px; color: var(--grau); }
+
+/* ---------- Rush-Ergebnis ---------- */
+.ergebnis { padding: 56px 24px 40px; gap: 16px; }
+.ergebnis-kopf { font-size: 14px; color: var(--grau); }
+.ergebnis-mitte { flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+.neuer-rekord { font-size: 18px; font-weight: 700; color: var(--blau); }
+.ergebnis-zahl { font-size: 132px; font-weight: 700; line-height: 1; letter-spacing: -4px; font-variant-numeric: tabular-nums; }
+.ergebnis-wort { font-size: 26px; font-weight: 600; }
+.bisher { font-size: 15px; color: var(--grau); }
+.ergebnis-knoepfe { display: flex; flex-direction: column; gap: 12px; }
+.knopf-zurueck {
+  display: flex; align-items: center; justify-content: center; min-height: 56px;
+  border-radius: 16px; background: #D6E4FB; color: #173B7A; font-size: 17px; font-weight: 600;
+}
+
+/* ---------- Statistik ---------- */
+.statistik { gap: 20px; }
+.instrument-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.instrument-chips button {
+  min-height: 36px; padding: 0 12px; border-radius: 18px; font-size: 13px; font-weight: 600;
+  border: 1px solid var(--linie); background: var(--karte); color: var(--text);
+}
+.instrument-chips button.an { border-color: var(--blau); background: var(--blau); color: #FFFFFF; }
+.statistik-zeilen { display: flex; flex-direction: column; gap: 10px; }
+.stat-karte {
+  display: flex; flex-direction: column; gap: 10px; padding: 14px 16px;
+  background: var(--karte); border: 1px solid var(--linie); border-radius: 14px;
+}
+.stat-oben { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.stat-titel { font-size: 17px; font-weight: 600; }
+.stat-klein { font-size: 13px; color: var(--grau); }
+.stat-klein b { color: var(--text); }
+.stat-balken { height: 6px; background: #EDF0F3; border-radius: 3px; overflow: hidden; }
+.stat-balken div { height: 6px; background: var(--blau); border-radius: 3px; }
+.stat-unten { display: flex; justify-content: space-between; font-size: 13px; color: var(--grau); }
+.stat-unten b { color: var(--text); }
+.knopf-los.gesperrt { opacity: 0.4; }
