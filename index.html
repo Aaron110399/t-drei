@@ -24,11 +24,11 @@
       <span class="kachel-titel">Training</span>
       <span class="kachel-text">Töne, Melodien, Orchesterstellen</span>
     </a>
-    <a class="kachel rush gesperrt" aria-disabled="true">
+    <a href="#rush-wahl" class="kachel rush">
       <span class="kachel-titel">Rush</span>
-      <span class="kachel-text">45 Sekunden</span>
+      <span class="kachel-text" id="start-rush">45 Sekunden</span>
     </a>
-    <a class="knopf-statistik gesperrt" aria-disabled="true">Statistik</a>
+    <a href="#statistik" class="knopf-statistik">Statistik</a>
   </div>
 </section>
 
@@ -56,21 +56,21 @@
 <section class="bildschirm setup" id="b-training" hidden>
   <div class="kopfzeile">
     <a href="#start" class="zurueck" aria-label="Zurück zum Start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15181E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
-    <h1>Training</h1>
+    <h1 id="setup-titel">Training</h1>
   </div>
 
-  <div class="segment drei klein">
+  <div class="segment drei klein" id="setup-stufen">
     <button type="button" class="an">Töne</button>
     <button type="button" class="gesperrt" disabled>Melodien</button>
     <button type="button" class="gesperrt" disabled>Orchesterstellen</button>
   </div>
 
   <div class="gruppe eng">
-    <div class="segment">
-      <button type="button" class="an">Fix</button>
-      <button type="button" class="gesperrt" disabled>Flex</button>
+    <div class="segment" id="wahl-modus">
+      <button type="button" data-wert="fix">Fix</button>
+      <button type="button" data-wert="flex">Flex</button>
     </div>
-    <p class="hinweis">Eine Stimmung.</p>
+    <p class="hinweis" id="modus-hinweis">Eine Stimmung.</p>
   </div>
 
   <div class="gruppe eng">
@@ -90,6 +90,54 @@
 
   <div class="fueller"></div>
   <button type="button" class="knopf-los" id="los">Los geht's</button>
+</section>
+
+<!-- ============ Rush ============ -->
+<section class="bildschirm rush-lauf" id="b-rush" hidden>
+  <div class="notenkopf">
+    <a href="#start" class="pille">Abbrechen</a>
+    <span class="fortschritt" id="rush-art">Rush · Fix</span>
+  </div>
+  <div class="rush-anzeige">
+    <div class="rush-kachel dunkel"><span>Zeit</span><b id="rush-zeit">0:45</b></div>
+    <div class="rush-kachel"><span>Treffer</span><b id="rush-treffer">0</b></div>
+  </div>
+  <div class="rush-balken"><div id="rush-rest"></div></div>
+  <div class="rush-mitte">
+    <div class="stimme-pille" id="rush-pille">Stimme in Es</div>
+    <div class="notenbild" id="rush-notenbild"></div>
+  </div>
+  <p class="rush-fuss" id="rush-fuss">Treffer zählen nur beim ersten Versuch.</p>
+  <p class="mikro-fehler" id="rush-mikro-fehler" hidden>T³ braucht dein Mikrofon, um zu hören, was du spielst.</p>
+</section>
+
+<!-- ============ Rush-Ergebnis ============ -->
+<section class="bildschirm ergebnis" id="b-ergebnis" hidden>
+  <span class="ergebnis-kopf" id="ergebnis-kopf">Rush · Fix · Stimme in Es · B-Trompete</span>
+  <div class="ergebnis-mitte">
+    <div class="neuer-rekord" id="neuer-rekord" hidden>Neuer Rekord!</div>
+    <div class="ergebnis-zahl" id="ergebnis-zahl">0</div>
+    <div class="ergebnis-wort">Treffer</div>
+    <p class="bisher" id="bisher" hidden>Bisheriger Rekord: 0</p>
+  </div>
+  <div class="ergebnis-knoepfe">
+    <button type="button" class="knopf-los" id="nochmal">Nochmal</button>
+    <a href="#start" class="knopf-zurueck">Zum Start</a>
+  </div>
+</section>
+
+<!-- ============ Statistik ============ -->
+<section class="bildschirm statistik" id="b-statistik" hidden>
+  <div class="kopfzeile">
+    <a href="#start" class="zurueck" aria-label="Zurück zum Start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15181E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <h1>Statistik</h1>
+  </div>
+  <div class="gruppe eng">
+    <div class="instrument-chips" id="statistik-instrumente"></div>
+    <p class="hinweis">Jedes Instrument hat eigene Werte</p>
+  </div>
+  <div class="statistik-zeilen" id="statistik-zeilen"></div>
+  <p class="fussnote">Rush-Rekorde gibt es getrennt für gespielt, still mit Griff und still mit Tonname.</p>
 </section>
 
 <!-- ============ Training – Note / Auflösung ============ -->

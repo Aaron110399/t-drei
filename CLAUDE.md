@@ -13,8 +13,9 @@
 ## Phasen
 - Immer **nur eine Phase** umsetzen (Reihenfolge laut KONZEPT.md, Abschnitt „Umsetzungsreihenfolge“).
 - Nichts aus späteren Phasen vorwegbauen. Jede Phase endet mit einem Test auf dem Handy des Inhabers.
-- Stand: Phase 1 abgeschlossen (Ergebnisse in `erkennungstest/ERGEBNISSE.md`). Phase 2 gebaut (App-Gerüst, Notenanzeige, Prüfung mit Mikrofon, Auflösung, Weiterschalten, Profil Einzelton, Nachstimmung, Rohdaten, Aufnahme-Knopf auf der Testseite); Abschlusstest mit Instrument steht aus. Nächste Phase: 3.
+- Stand: Phase 1 abgeschlossen (Ergebnisse in `erkennungstest/ERGEBNISSE.md`). Phase 2 gebaut (App-Gerüst, Notenanzeige, Prüfung mit Mikrofon, Auflösung, Weiterschalten, Profil Einzelton, Nachstimmung, Rohdaten, Aufnahme-Knopf auf der Testseite); Abschlusstest mit Instrument steht aus. Phase 3 gebaut (Flex, Rush, Rush-Ergebnis, Statistik); Test mit Instrument steht aus. Nächste Phase: 4.
 - Entscheidungen Phase 2: Notensatz mit VexFlow 4.2.5 (`lib/vexflow/`); spätere Teile werden ausgegraut angezeigt; Aufnahme-Knopf kommt auf die Testseite.
+- Entscheidungen Phase 3 (vorläufig, Inhaber kann ändern): Rush nutzt den Auswahl-Bildschirm „Training“ mit Titel „Rush“ (ohne Stufen und Oktave); kein Countdown, die 45 s laufen ab Mikrofonstart; falscher Ton im Rush färbt die Note rot, ohne Auflösung; Statistik zählt Training und Rush zusammen; Flex-Rekorde stehen als eigene Karten unter den Stimmen.
 
 ## Technik
 - Reines HTML, CSS und JavaScript, **ohne Build-Tools**, ohne npm-Pflicht. Die Seite muss direkt über GitHub Pages laufen.

@@ -53,7 +53,10 @@ var T3_CONFIG = {
   // ---------- Aufnahme (nur Testseite) ----------
   aufnahmeMaxSek: 180,           // längste Aufnahme (3 min ≈ 17 MB)
 
-  // ---------- Werte für spätere Phasen (in Phase 1 noch nicht benutzt) ----------
+  // ---------- Rush ----------
+  rushDauerSek: 45,        // Länge einer Rush-Runde
+
+  // ---------- Zeiten ----------
   phrasenNeustartMs: 1000, // Pegel mindestens so lange unter der Schwelle → Phrase von vorn (nach Test)
   pauseTrainingMs: 800,    // Weiterschalt-Pause im Training (nach Test)
   pauseRushMs: 100         // Weiterschalt-Pause im Rush (nach Test)
