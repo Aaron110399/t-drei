@@ -59,6 +59,10 @@
   // ---------- Einstellungen ----------
   function einstellungenAnzeigen() {
     segmentMarkieren('wahl-lesart', einst.lesart);
+    $('gruppe-picc').hidden = !M.instrument(einst.instrument).picc;
+    segmentMarkieren('wahl-picc', einst.piccLage);
+    $('picc-hinweis').textContent = einst.piccLage === 'tief'
+      ? 'Die Noten klingen eine Oktave höher als notiert.' : 'Die Noten klingen in der notierten Lage.';
     var liste = $('wahl-instrument');
     liste.innerHTML = '';
     M.INSTRUMENTE.forEach(function (inst) {
@@ -77,6 +81,11 @@
       liste.appendChild(b);
     });
   }
+  segmentVerdrahten('wahl-picc', function (w) {
+    einst.piccLage = w;
+    T3Speicher.speichern(einst);
+    einstellungenAnzeigen();
+  });
   segmentVerdrahten('wahl-lesart', function (w) {
     einst.lesart = w;
     T3Speicher.speichern(einst);
@@ -320,8 +329,10 @@
     training.stimme = training.stimmen[Math.floor(Math.random() * training.stimmen.length)];
     var letzte = vorher === training.stimme ? training.notiert : null;
     var sperre = rush && training.klingend ? M.midi(training.klingend) : undefined;
-    training.notiert = M.zufallsNote(training.stimme, inst, CFG, letzte, null, sperre);
+    var tief = inst.picc && einst.piccLage === 'tief'; // Piccolo „tief notiert“: klingt eine Oktave höher
+    training.notiert = M.zufallsNote(training.stimme, inst, CFG, letzte, null, sperre, tief ? 12 : 0);
     training.klingend = M.klingend(training.notiert, training.stimme);
+    if (tief) training.klingend = M.oktaveHoeher(training.klingend);
     training.vz = 0;
     if (training.still) tippFeldBauen($(rush ? 'rush-tipp-feld' : 'tipp-feld'));
     if (rush) {
@@ -330,6 +341,7 @@
       return;
     }
     $('b-note').classList.toggle('still', training.still);
+    $('b-note').classList.toggle('picc', inst.picc);
     $('tipp-feld').hidden = !training.still;
     $('fortschritt').textContent = 'Töne · ' + (training.modus === 'flex' ? 'Flex' : 'Fix') + ' · Note ' + training.nummer;
     $('stimme-pille').textContent = 'Stimme in ' + training.stimme;
@@ -349,7 +361,12 @@
     $('klingt').textContent = 'klingt: ' + M.name(training.klingend);
 
     var griffe = M.griffe(M.midi(training.klingend), inst);
-    $('griff-text').textContent = 'Griff: ' + griffe.map(M.griffText).join(' oder ');
+    // Piccolo mit zwei Griffen: Pfeil zeigt, welcher Griff eher höher (↑) bzw. tiefer (↓) klingt
+    var PFEIL = { hoch: ' ↑', tief: ' ↓' };
+    $('griff-text').textContent = 'Griff: ' + griffe.map(function (g) {
+      var t = M.griffTendenz(g, griffe);
+      return M.griffText(g) + (t ? PFEIL[t] : '');
+    }).join(' oder ');
     var ventile = $('ventile');
     ventile.innerHTML = '';
     var anzahl = inst.picc ? 4 : 3;
@@ -370,6 +387,14 @@
         kreis.textContent = v;
         gruppe.appendChild(kreis);
       }
+      var tendenz = M.griffTendenz(g, griffe);
+      if (tendenz) {
+        var pfeil = document.createElement('span');
+        pfeil.className = 'tendenz';
+        pfeil.textContent = tendenz === 'hoch' ? '↑' : '↓';
+        pfeil.setAttribute('aria-label', tendenz === 'hoch' ? 'eher höher' : 'eher tiefer');
+        gruppe.appendChild(pfeil);
+      }
       ventile.appendChild(gruppe);
     });
 
@@ -388,13 +413,14 @@
 
   // ---------- Stilles Üben: Antwort per Griff oder per Tonname ----------
   var GRIFF_AUSWAHL = ['0', '1', '2', '12', '23', '13', '123'];
-  var GRIFF_AUSWAHL_PICC = ['4', '24']; // Piccolo: Varianten mit 4. Ventil
+  // Piccolo: alle Griffe mit 4. Ventil, nach Tiefe geordnet
+  var GRIFF_AUSWAHL_PICC = ['0', '1', '2', '12', '23', '13', '4', '123', '24', '14', '124', '34', '234', '134', '1234'];
 
   function tippFeldBauen(feld) {
     feld.innerHTML = '';
     if (training.antwort === 'griff') {
       var inst = M.instrument(einst.instrument);
-      var griffe = GRIFF_AUSWAHL.concat(inst.picc ? GRIFF_AUSWAHL_PICC : []);
+      var griffe = inst.picc ? GRIFF_AUSWAHL_PICC : GRIFF_AUSWAHL;
       var spalten = inst.picc ? 5 : 4;
       var reihe = document.createElement('div');
       reihe.className = 'tipp-reihe';
@@ -485,6 +511,7 @@
     $('rush-fuss').hidden = false;
     $('rush-tipp-feld').hidden = !training.still;
     $('b-rush').classList.toggle('still', training.still);
+    $('b-rush').classList.toggle('picc', M.instrument(einst.instrument).picc);
     uhrZeichnen(CFG.rushDauerSek * 1000);
     if (!training.still) mikrofonStarten(); // muss direkt im Antippen passieren (iPhone)
     naechsteNote();

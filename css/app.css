@@ -255,3 +255,5 @@ h1, h2, p { margin: 0; }
 .note.still .stimme-zeile { margin-top: 24px; }
 .rush-lauf.still { gap: 16px; padding-bottom: 24px; }
 .rush-lauf.still .rush-mitte { gap: 16px; }
+.tendenz { align-self: center; margin-left: 2px; font-size: 18px; font-weight: 700; color: var(--grau); }
+.note.still.picc .tipp-reihe button, .rush-lauf.still.picc .tipp-reihe button { min-height: 42px; font-size: 15px; letter-spacing: -0.3px; white-space: nowrap; }

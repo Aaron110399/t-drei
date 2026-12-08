@@ -6,6 +6,7 @@
   var STANDARD = {
     lesart: 'C',          // Meine Grund-Lesart: C oder B
     instrument: 'trp-b',  // Ich spiele auf
+    piccLage: 'hoch',     // Piccolo-Schreibweise: hoch notiert / tief notiert (klingt eine Oktave höher)
     stimme: 'Es',         // zuletzt gewählte Stimme (Fix)
     modus: 'fix',         // Fix oder Flex (gilt für Training und Rush)
     flexStimmen: ['B', 'D', 'Es'], // zuletzt gewählte Stimmen (Flex)

@@ -31,23 +31,27 @@
     { id: 'trp-c',  name: 'C-Trompete',    kurz: 'C-Trompete',   umfang: [54, 84], notiert: 0,   picc: false }, // fis – c'''
     { id: 'trp-d',  name: 'D-Trompete',    kurz: 'D-Trompete',   umfang: [56, 84], notiert: -2,  picc: false }, // gis – c'''
     { id: 'trp-es', name: 'Es-Trompete',   kurz: 'Es-Trompete',  umfang: [57, 84], notiert: -3,  picc: false }, // a – c'''
-    { id: 'picc-a', name: 'A-Piccolo',     kurz: 'A-Piccolo',  umfang: [64, 88], notiert: -9,  picc: true },  // e' – e'''
-    { id: 'picc-b', name: 'B-Piccolo',     kurz: 'B-Piccolo',  umfang: [65, 88], notiert: -10, picc: true }   // f' – e'''
+    { id: 'picc-a', name: 'A-Piccolo',     kurz: 'A-Piccolo',  umfang: [58, 88], notiert: -9,  picc: true },  // b – e''' (tief mit 4. Ventil bis 1–2–3–4)
+    { id: 'picc-b', name: 'B-Piccolo',     kurz: 'B-Piccolo',  umfang: [59, 88], notiert: -10, picc: true }   // h – e''' (tief mit 4. Ventil bis 1–2–3–4)
   ];
   var PICC_SELTEN_AB = 85; // klingend über c''' (KONZEPT.md: „über c''' seltener“)
   var F_SELTEN_UNTER = 60; // Stimme in F: notiert unter c'
 
   // ---------- Griffe ----------
-  // Standardgriff nach notiertem Ton des Instruments (MIDI), notiert fis bis c'''
+  // Standardgriff nach notiertem Ton des Instruments (MIDI), notiert fis bis c''';
+  // darunter (cis bis f) nur Piccolo mit 4. Ventil
   var GRIFFE = {
+    49: '1234', 50: '134', 51: '234', 52: '124', 53: '14',
     54: '123', 55: '13', 56: '23', 57: '12', 58: '1', 59: '2',
     60: '0', 61: '123', 62: '13', 63: '23', 64: '12', 65: '1', 66: '2',
     67: '0', 68: '23', 69: '12', 70: '1', 71: '2',
     72: '0', 73: '12', 74: '1', 75: '2', 76: '0', 77: '1', 78: '2',
     79: '0', 80: '23', 81: '12', 82: '1', 83: '2', 84: '0'
   };
-  // Piccolo: Variante mit 4. Ventil (ersetzt 1–3; 2–4 ersetzt 1–2–3)
-  var VIERTES_VENTIL = { '13': '4', '123': '24' };
+  // Piccolo: Hilfsgriff mit 4. Ventil (4 statt 1–3, 2–4 statt 1–2–3, 3–4 statt 1–2–4). Beide gelten als richtig.
+  // Tendenz: Je mehr Ventile zusammen gedrückt werden, desto höher (zu hoch) klingt der Ton.
+  // Deshalb liegt jeweils der Griff mit mehr Ventilen höher (↑), der andere tiefer (↓).
+  var VIERTES_VENTIL = { '13': '4', '123': '24', '124': '34' };
 
   // ---------- Grundfunktionen ----------
   function midi(n) {
@@ -103,6 +107,18 @@
     return INSTRUMENTE[0];
   }
 
+  // Intonations-Tendenz bei zwei Griffen: 'hoch' oder 'tief' (sonst null)
+  function griffTendenz(g, liste) {
+    if (liste.length < 2) return null;
+    var anderer = liste[0] === g ? liste[1] : liste[0];
+    return g.length > anderer.length ? 'hoch' : 'tief';
+  }
+
+  // Piccolo „tief notiert“: klingt eine Oktave höher als die Stimme angibt
+  function oktaveHoeher(n) {
+    return { b: n.b, a: n.a, o: n.o + 1 };
+  }
+
   // Griffe für einen klingenden Ton: ['13'] oder beim Piccolo ['13', '4']
   function griffe(klingendMidi, inst) {
     var g = GRIFFE[klingendMidi + inst.notiert];
@@ -121,7 +137,9 @@
   // cfg: T3_CONFIG, letzte: zuletzt notierte Note (wird nicht direkt wiederholt)
   // sperrKlingend (Rush): klingende MIDI-Nummer der letzten Aufgabe – diese Tonhöhe kommt nicht direkt
   // noch einmal, auch nicht enharmonisch oder aus einer anderen Stimme (Flex).
-  function zufallsNote(stimme, inst, cfg, letzte, zufall, sperrKlingend) {
+  // versatz: Halbtöne, die der Ton höher klingt als die Stimme angibt (Piccolo „tief notiert“: 12)
+  function zufallsNote(stimme, inst, cfg, letzte, zufall, sperrKlingend, versatz) {
+    versatz = versatz || 0;
     zufall = zufall || Math.random;
     var normal = [], selten = [];
     for (var o = 2; o <= 6; o++) {
@@ -130,7 +148,7 @@
           var n = { b: b, a: a, o: o };
           var m = midi(n);
           if (m < cfg.notiertTiefsterMidi || m > cfg.notiertHoechsterMidi) continue;
-          var k = midi(klingend(n, stimme));
+          var k = midi(klingend(n, stimme)) + versatz;
           if (k < inst.umfang[0] || k > inst.umfang[1]) continue;
           if (letzte && midi(letzte) === m) continue;
           if (typeof sperrKlingend === 'number' && k === sperrKlingend) continue;
@@ -174,6 +192,8 @@
     instrument: instrument,
     griffe: griffe,
     griffText: griffText,
+    griffTendenz: griffTendenz,
+    oktaveHoeher: oktaveHoeher,
     zufallsNote: zufallsNote
   };
   if (typeof module !== 'undefined') module.exports = global.T3Musik;
