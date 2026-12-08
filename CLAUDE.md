@@ -13,7 +13,7 @@
 ## Phasen
 - Immer **nur eine Phase** umsetzen (Reihenfolge laut KONZEPT.md, Abschnitt „Umsetzungsreihenfolge“).
 - Nichts aus späteren Phasen vorwegbauen. Jede Phase endet mit einem Test auf dem Handy des Inhabers.
-- Stand: Phase 1 abgeschlossen (Ergebnisse in `erkennungstest/ERGEBNISSE.md`). Phase 2 in Arbeit: Schritt 1 (App-Gerüst, Notenanzeige) und Schritt 2 (Prüfung mit Mikrofon, Auflösung, Weiterschalten, Profil Einzelton, Nachstimmung, Rohdaten) fertig; Schritt 3 (Aufnahme-Knopf auf der Testseite) offen.
+- Stand: Phase 1 abgeschlossen (Ergebnisse in `erkennungstest/ERGEBNISSE.md`). Phase 2 gebaut (App-Gerüst, Notenanzeige, Prüfung mit Mikrofon, Auflösung, Weiterschalten, Profil Einzelton, Nachstimmung, Rohdaten, Aufnahme-Knopf auf der Testseite); Abschlusstest mit Instrument steht aus. Nächste Phase: 3.
 - Entscheidungen Phase 2: Notensatz mit VexFlow 4.2.5 (`lib/vexflow/`); spätere Teile werden ausgegraut angezeigt; Aufnahme-Knopf kommt auf die Testseite.
 
 ## Technik

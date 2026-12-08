@@ -19,6 +19,7 @@
 * { box-sizing: border-box; }
 html, body {
   margin: 0;
+  touch-action: manipulation; /* kein Zoomen per Doppeltipp */
   background: var(--grund);
   color: var(--text);
   font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;

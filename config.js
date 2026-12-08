@@ -50,6 +50,9 @@ var T3_CONFIG = {
   fStimmeTiefAnteil: 0.1,        // Stimme in F: notierte Töne unter c' etwa jeder zehnte Ton
   piccHochAnteil: 0.125,         // Piccolo: klingend über c''' etwa jeder achte Ton
 
+  // ---------- Aufnahme (nur Testseite) ----------
+  aufnahmeMaxSek: 180,           // längste Aufnahme (3 min ≈ 17 MB)
+
   // ---------- Werte für spätere Phasen (in Phase 1 noch nicht benutzt) ----------
   phrasenNeustartMs: 1000, // Pegel mindestens so lange unter der Schwelle → Phrase von vorn (nach Test)
   pauseTrainingMs: 800,    // Weiterschalt-Pause im Training (nach Test)
