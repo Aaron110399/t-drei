@@ -83,9 +83,15 @@
     <button type="button" data-wert="egal">Oktave egal</button>
   </div>
 
-  <div class="segment">
-    <button type="button" class="an">Mit Instrument</button>
-    <button type="button" class="gesperrt" disabled>Stilles Üben</button>
+  <div class="gruppe eng">
+    <div class="segment" id="wahl-eingabe">
+      <button type="button" data-wert="instrument">Mit Instrument</button>
+      <button type="button" data-wert="still">Stilles Üben</button>
+    </div>
+    <div class="antwort-wahl" id="wahl-antwort" hidden>
+      <button type="button" data-wert="griff">per Griff</button>
+      <button type="button" data-wert="tonname">per Tonname</button>
+    </div>
   </div>
 
   <div class="fueller"></div>
@@ -107,6 +113,7 @@
     <div class="stimme-pille" id="rush-pille">Stimme in Es</div>
     <div class="notenbild" id="rush-notenbild"></div>
   </div>
+  <div class="tipp-feld" id="rush-tipp-feld" hidden></div>
   <p class="rush-fuss" id="rush-fuss">Treffer zählen nur beim ersten Versuch.</p>
   <p class="mikro-fehler" id="rush-mikro-fehler" hidden>T³ braucht dein Mikrofon, um zu hören, was du spielst.</p>
 </section>
@@ -176,6 +183,7 @@
   </div>
   <p class="unten-hinweis" id="unten-hinweis" hidden>Spiel den richtigen Ton – dann geht es weiter.</p>
   <p class="mikro-fehler" id="mikro-fehler" hidden>T³ braucht dein Mikrofon, um zu hören, was du spielst.</p>
+  <div class="tipp-feld" id="tipp-feld" hidden></div>
 </section>
 
 <script src="config.js"></script>

@@ -13,9 +13,10 @@
 ## Phasen
 - Immer **nur eine Phase** umsetzen (Reihenfolge laut KONZEPT.md, Abschnitt „Umsetzungsreihenfolge“).
 - Nichts aus späteren Phasen vorwegbauen. Jede Phase endet mit einem Test auf dem Handy des Inhabers.
-- Stand: Phase 1 abgeschlossen (Ergebnisse in `erkennungstest/ERGEBNISSE.md`). Phase 2 gebaut (App-Gerüst, Notenanzeige, Prüfung mit Mikrofon, Auflösung, Weiterschalten, Profil Einzelton, Nachstimmung, Rohdaten, Aufnahme-Knopf auf der Testseite); Abschlusstest mit Instrument steht aus. Phase 3 gebaut (Flex, Rush, Rush-Ergebnis, Statistik); Test mit Instrument steht aus. Nächste Phase: 4.
+- Stand: Phase 1 abgeschlossen (Ergebnisse in `erkennungstest/ERGEBNISSE.md`). Phase 2 gebaut (App-Gerüst, Notenanzeige, Prüfung mit Mikrofon, Auflösung, Weiterschalten, Profil Einzelton, Nachstimmung, Rohdaten, Aufnahme-Knopf auf der Testseite); Abschlusstest mit Instrument steht aus. Phase 3 gebaut (Flex, Rush, Rush-Ergebnis, Statistik); Test mit Instrument steht aus. Phase 4 (Stilles Üben) auf Wunsch des Inhabers vorgezogen und gebaut. Nächste Phase: 5.
 - Entscheidungen Phase 2: Notensatz mit VexFlow 4.2.5 (`lib/vexflow/`); spätere Teile werden ausgegraut angezeigt; Aufnahme-Knopf kommt auf die Testseite.
-- Entscheidungen Phase 3 (vorläufig, Inhaber kann ändern): Rush nutzt den Auswahl-Bildschirm „Training“ mit Titel „Rush“ (ohne Stufen und Oktave); kein Countdown, die 45 s laufen ab Mikrofonstart; falscher Ton im Rush färbt die Note rot, ohne Auflösung; Statistik zählt Training und Rush zusammen; Flex-Rekorde stehen als eigene Karten unter den Stimmen.
+- Entscheidungen Phase 3 (vorläufig, Inhaber kann ändern): Rush nutzt den Auswahl-Bildschirm „Training“ mit Titel „Rush“ (ohne Stufen und Oktave); kein Countdown, die 45 s laufen ab dem ersten erkannten Ton bzw. ersten Antippen (Wunsch des Inhabers); falscher Ton im Rush färbt die Note rot, ohne Auflösung; Statistik zählt Training und Rush sowie gespielte und getippte Aufgaben zusammen; Flex-Rekorde stehen als eigene Karten unter den Stimmen. Flex-Hinweis nur „Mehrere Stimmungen im Wechsel.“ (einzeilig, Wunsch des Inhabers).
+- Entscheidungen Phase 4 (vorläufig): Griff-Eingabe als Knöpfe 0, 1, 2, 1–2, 2–3, 1–3, 1–2–3 (Piccolo zusätzlich 4, 2–4), ein Tipp = Antwort; Tonname-Eingabe: erst ♭/♮/♯, dann Stammton, Schreibweise muss stimmen, Oktave zählt nicht; im stillen Üben entfällt die Oktave-Wahl; Auflösung zeigt „Getippt: …“.
 
 ## Technik
 - Reines HTML, CSS und JavaScript, **ohne Build-Tools**, ohne npm-Pflicht. Die Seite muss direkt über GitHub Pages laufen.

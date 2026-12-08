@@ -230,3 +230,28 @@ h1, h2, p { margin: 0; }
 .stat-unten { display: flex; justify-content: space-between; font-size: 13px; color: var(--grau); }
 .stat-unten b { color: var(--text); }
 .knopf-los.gesperrt { opacity: 0.4; }
+
+/* ---------- Stilles Üben ---------- */
+.antwort-wahl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.antwort-wahl button {
+  min-height: 44px; border-radius: 10px; font-size: 15px; font-weight: 600;
+  border: 1px solid var(--linie); background: var(--karte); color: var(--text);
+}
+.antwort-wahl button.an { border-color: var(--blau); background: var(--blau); color: #FFFFFF; }
+
+/* Eingabefeld zum Tippen: Griffe oder Tonnamen */
+.tipp-feld { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.tipp-reihe { display: grid; gap: 6px; }
+.tipp-reihe button {
+  min-height: 48px; padding: 0; border-radius: 10px; font-size: 17px; font-weight: 600;
+  border: 1px solid var(--linie); background: var(--karte); color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.tipp-reihe button:active { background: var(--blau-auswahl); }
+.tipp-feld .segment button { min-height: 40px; font-size: 20px; }
+/* Im stillen Üben rückt die Stimme etwas höher, damit Eingabefeld und Auflösung Platz haben.
+   Note und Auflösung bleiben untereinander trotzdem an derselben Stelle. */
+.note.still { padding-bottom: 24px; }
+.note.still .stimme-zeile { margin-top: 24px; }
+.rush-lauf.still { gap: 16px; padding-bottom: 24px; }
+.rush-lauf.still .rush-mitte { gap: 16px; }

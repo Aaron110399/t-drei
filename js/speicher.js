@@ -9,7 +9,9 @@
     stimme: 'Es',         // zuletzt gewählte Stimme (Fix)
     modus: 'fix',         // Fix oder Flex (gilt für Training und Rush)
     flexStimmen: ['B', 'D', 'Es'], // zuletzt gewählte Stimmen (Flex)
-    oktave: 'genau'       // Oktave genau / Oktave egal
+    oktave: 'genau',      // Oktave genau / Oktave egal
+    eingabe: 'instrument', // Mit Instrument / Stilles Üben
+    antwort: 'griff'      // Stilles Üben: per Griff / per Tonname
   };
 
   function laden() {
