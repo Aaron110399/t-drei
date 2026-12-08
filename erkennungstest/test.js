@@ -45,6 +45,8 @@
 
   // ---------- Zustand ----------
   var technik = null;
+  var aufnahme = null;       // laufende oder letzte Aufnahme
+  var aufnahmen = [];        // Liste für das Protokoll: { datei, startMs }
   var erkenner = null;
   var letzterSchritt = null;
   var toene = [];
@@ -106,9 +108,13 @@
     laeuft = true;
     T3Mikrofon.starten({
       workletUrl: '../js/mikrofon-worklet.js',
-      beiSamples: function (daten) { if (erkenner) erkenner.fuettern(daten); }
+      beiSamples: function (daten) {
+        if (erkenner) erkenner.fuettern(daten);
+        if (aufnahme && aufnahme.laeuft && !aufnahme.hinzufuegen(daten)) aufnahmeBeenden();
+      }
     }).then(function (info) {
       technik = info;
+      $('aufnahme').disabled = false;
       erkenner = new T3Erkennung(info.sampleRate, werte, {
         beiSchritt: function (s) { letzterSchritt = s; },
         beiTon: tonErkannt,
@@ -135,6 +141,8 @@
 
   function aufraeumen() {
     laeuft = false;
+    if (aufnahme && aufnahme.laeuft) aufnahmeBeenden();
+    $('aufnahme').disabled = true;
     T3Mikrofon.stoppen();
     erkenner = null;
     letzterSchritt = null;
@@ -221,6 +229,7 @@
         $('centzeiger').hidden = true;
       }
     }
+    if (aufnahme && aufnahme.laeuft) $('aufnahmeZeit').textContent = dauerText(aufnahme.dauerSek());
     requestAnimationFrame(zeichnen);
   }
 
@@ -240,6 +249,9 @@
     z.push('Gerät: ' + navigator.userAgent);
     z.push('Technik: ' + $('technik').textContent);
     z.push('Werte: ' + REGLER.map(function (r) { return r.name + '=' + werte[r.name]; }).join(', '));
+    aufnahmen.forEach(function (a) {
+      z.push('Aufnahme: ' + a.datei + ' beginnt bei Zeit ' + zahl(a.startMs / 1000, 3) + ' s');
+    });
     z.push('');
     z.push(['Nr', 'Zeit (s)', 'Ton', 'Hz', 'Cent', 'Dauer (ms)', 'Abstand (ms)', 'Art'].join('\t'));
     toene.forEach(function (t) {
@@ -284,10 +296,77 @@
     $('erkanntName').textContent = '–';
   }
 
+  // ---------- Aufnahme ----------
+  function aufnahmeStarten() {
+    if (!erkenner) return;
+    aufnahme = new T3Aufnahme(technik.sampleRate, CFG.aufnahmeMaxSek);
+    var d = new Date();
+    var zwei = function (x) { return (x < 10 ? '0' : '') + x; };
+    aufnahme.datei = 't3-aufnahme-' + d.getFullYear() + zwei(d.getMonth() + 1) + zwei(d.getDate()) + '-' +
+      zwei(d.getHours()) + zwei(d.getMinutes()) + zwei(d.getSeconds()) + '.wav';
+    aufnahmen.push({ datei: aufnahme.datei, startMs: erkenner.jetztMs() });
+    aufnahme.starten();
+    $('aufnahme').textContent = 'Aufnahme stoppen';
+    $('aufnahme').classList.add('laeuft');
+    $('aufnahmeZeit').classList.add('laeuft');
+    $('aufnahmeSichern').disabled = true;
+    $('aufnahmeHinweis').hidden = true;
+  }
+
+  function aufnahmeBeenden() {
+    if (!aufnahme) return;
+    var voll = aufnahme.dauerSek() >= CFG.aufnahmeMaxSek - 0.1;
+    aufnahme.stoppen();
+    $('aufnahme').textContent = 'Aufnahme starten';
+    $('aufnahme').classList.remove('laeuft');
+    $('aufnahmeZeit').classList.remove('laeuft');
+    $('aufnahmeZeit').textContent = dauerText(aufnahme.dauerSek());
+    $('aufnahmeSichern').disabled = aufnahme.anzahl === 0;
+    $('aufnahmeHinweis').hidden = false;
+    $('aufnahmeHinweis').textContent = (voll ? 'Höchstdauer erreicht. ' : '') +
+      'Tippe auf „Aufnahme sichern“ und schick mir die Datei, am besten zusammen mit dem kopierten Protokoll.';
+  }
+
+  function aufnahmeSichern() {
+    if (!aufnahme || !aufnahme.anzahl) return;
+    var blob = aufnahme.wav();
+    var datei = aufnahme.datei;
+    var file = null;
+    try { file = new File([blob], datei, { type: 'audio/wav' }); } catch (e) {}
+    // iPhone/Android: über das Teilen-Menü (z. B. „In Dateien sichern“); sonst herunterladen
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: datei }).catch(function (e) {
+        if (e && e.name !== 'AbortError') herunterladen(blob, datei);
+      });
+    } else {
+      herunterladen(blob, datei);
+    }
+  }
+
+  function herunterladen(blob, datei) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = datei;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  }
+
+  function dauerText(sek) {
+    var s = Math.floor(sek);
+    return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60);
+  }
+
   // ---------- Los ----------
   $('start').addEventListener('click', function () { if (laeuft) stoppen(); else starten(); });
   $('kopieren').addEventListener('click', kopieren);
   $('leeren').addEventListener('click', leeren);
+  $('aufnahme').addEventListener('click', function () {
+    if (aufnahme && aufnahme.laeuft) aufnahmeBeenden(); else aufnahmeStarten();
+  });
+  $('aufnahmeSichern').addEventListener('click', aufnahmeSichern);
   $('standard').addEventListener('click', function () {
     REGLER.forEach(function (r) {
       werte[r.name] = CFG[r.name];

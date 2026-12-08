@@ -16,6 +16,7 @@
 
 html, body {
   margin: 0;
+  touch-action: manipulation; /* kein Zoomen per Doppeltipp */
   background: var(--grund);
   color: var(--text);
   font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -142,3 +143,9 @@ td.ausserhalb { color: var(--rot); }
 .regler-kopf output { font-variant-numeric: tabular-nums; color: var(--blau); }
 .regler input[type=range] { width: 100%; accent-color: var(--blau); height: 32px; }
 .regler.geaendert .regler-kopf output::after { content: " •"; }
+
+/* Aufnahme */
+.aufnahme-zeit { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--grau); }
+.aufnahme-zeit.laeuft { color: var(--rot); }
+.knopf:disabled { opacity: 0.4; cursor: default; }
+#aufnahme.laeuft { background: var(--rot); border-color: var(--rot); color: #FFFFFF; }
