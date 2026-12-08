@@ -343,6 +343,21 @@
     return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
   }
 
+  // Werte für ein Profil: 'passage' (Werte aus config.js direkt) oder 'einzelton' (mit profilEinzelton überschrieben)
+  T3Erkennung.profil = function (config, name) {
+    var w = {};
+    for (var k in config) w[k] = config[k];
+    if (name === 'einzelton' && config.profilEinzelton) {
+      for (var k2 in config.profilEinzelton) w[k2] = config.profilEinzelton[k2];
+    }
+    return w;
+  };
+
+  // Aktuelle Zeit der Erkennung in ms (gezählt in Samples seit Start)
+  T3Erkennung.prototype.jetztMs = function () {
+    return this.gesamt / this.sampleRate * 1000;
+  };
+
   global.T3Noten = T3Noten;
   global.T3Yin = T3Yin;
   global.T3Erkennung = T3Erkennung;

@@ -73,7 +73,7 @@ Diese Texte erscheinen in der App genau so. Interne Begriffe aus diesem Konzept 
 | App-Name | **T³**, Untertitel „TrumpetTranspositionTraining“ |
 | Hauptmenü | Training · Rush · Statistik; die Einstellungen öffnet die Zeile mit Grund-Lesart und Instrument |
 | Lesegewohnheit (intern: Muttersprache) | Meine Grund-Lesart: C / B |
-| Instrument | Ich spiele auf: Trompete in B, in C, in D, in Es, Piccolo in A, in B (tief nach hoch; bei Platzmangel Trp. / Picc.) |
+| Instrument | Ich spiele auf: B-Trompete, C-Trompete, D-Trompete, Es-Trompete, A-Piccolo, B-Piccolo (tief nach hoch) |
 | Stufen | Töne · Melodien · Orchesterstellen |
 | Eine oder mehrere Transpositionen | Fix / Flex |
 | Auswahl der Transpositionen | Stimme in: A · B · C · D · Es · E · F (tief nach hoch) |

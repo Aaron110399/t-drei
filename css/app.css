@@ -166,7 +166,12 @@ h1, h2, p { margin: 0; }
 .oder { font-size: 13px; color: var(--grau); }
 
 .unten-hinweis { display: flex; align-items: center; justify-content: center; min-height: 44px; font-size: 15px; color: var(--grau); text-align: center; }
-.test-knopf {
-  margin-top: 8px; min-height: 40px; border: 1px dashed #B8BEC8; border-radius: 12px;
-  background: transparent; font-size: 13px; color: var(--grau);
-}
+.hoeren { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; font-size: 15px; color: var(--grau); }
+.pegel-balken { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
+.pegel-balken div { width: 4px; border-radius: 2px; background: #C9D6F2; }
+.pegel-balken div:nth-child(1) { height: 6px; }
+.pegel-balken div:nth-child(2) { height: 12px; }
+.pegel-balken div:nth-child(3) { height: 18px; }
+.pegel-balken div:nth-child(4) { height: 10px; }
+.pegel-balken div.an { background: var(--blau); }
+.mikro-fehler { min-height: 44px; font-size: 15px; font-weight: 600; text-align: center; color: var(--rot); }

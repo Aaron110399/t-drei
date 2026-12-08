@@ -1,4 +1,4 @@
-// T³ – App: Bildschirme, Navigation und Training (Phase 2, Schritt 1: ohne Mikrofon)
+// T³ – App: Bildschirme, Navigation und Training (Stufe 1 – Töne, Fix)
 (function () {
   'use strict';
 
@@ -6,8 +6,16 @@
   var CFG = T3_CONFIG;
   var $ = function (id) { return document.getElementById(id); };
 
+  var GRUEN = '#17804A', ROT = '#C0392B';
+
   var einst = T3Speicher.laden();
-  var training = null; // laufendes Training: { stimme, oktave, nummer, notiert, klingend }
+  // laufendes Training: { stimme, oktave, nummer, notiert, klingend, zustand, startMs, falsch }
+  //   zustand: 'hoeren' (wartet auf den Ton), 'pause' (Weiterschalt-Pause)
+  var training = null;
+  var erkenner = null;
+  var pegelDb = null;
+  var pausenTimer = null;
+  var nachstimmung = new T3Pruefung.Nachstimmung(CFG, T3Speicher.lesen('t3-nachstimmung', []));
 
   // ---------- Navigation (über die Adresse: #start, #einstellungen, #training, #note) ----------
   var BILDSCHIRME = ['start', 'einstellungen', 'training', 'note'];
@@ -20,7 +28,7 @@
     if (ziel === 'start') startAnzeigen();
     if (ziel === 'einstellungen') einstellungenAnzeigen();
     if (ziel === 'training') setupAnzeigen();
-    if (ziel !== 'note') training = null;
+    if (ziel !== 'note') trainingBeenden();
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', zeigen);
@@ -84,24 +92,130 @@
   });
 
   $('los').addEventListener('click', function () {
-    training = { stimme: einst.stimme, oktave: einst.oktave, nummer: 0, notiert: null, klingend: null };
+    training = { stimme: einst.stimme, oktave: einst.oktave, nummer: 0, notiert: null, klingend: null,
+                 zustand: 'hoeren', startMs: 0, falsch: 0 };
+    mikrofonStarten(); // muss direkt im Antippen passieren (iPhone)
     naechsteNote();
     location.hash = '#note';
   });
 
+  // ---------- Mikrofon und Erkennung ----------
+  function mikrofonStarten() {
+    $('mikro-fehler').hidden = true;
+    T3Mikrofon.starten({
+      workletUrl: 'js/mikrofon-worklet.js',
+      beiSamples: function (daten) { if (erkenner) erkenner.fuettern(daten); }
+    }).then(function (info) {
+      if (!training) { T3Mikrofon.stoppen(); return; }
+      var werte = T3Erkennung.profil(CFG, 'einzelton');
+      werte.referenzA = referenzMitNachstimmung();
+      erkenner = new T3Erkennung(info.sampleRate, werte, {
+        beiSchritt: function (s) { pegelDb = s.db; },
+        beiTon: tonGehoert
+      });
+      if (training) training.startMs = 0; // Zeit der aktuellen Aufgabe ab Mikrofonstart
+      requestAnimationFrame(pegelZeichnen);
+    }).catch(function (e) {
+      console.error(e);
+      $('mikro-fehler').hidden = false;
+      $('hoeren').hidden = true;
+    });
+  }
+
+  // Die Nachstimmung verschiebt auch das Raster der Erkennung (für den Fangbereich).
+  function referenzMitNachstimmung() {
+    return CFG.referenzA * Math.pow(2, nachstimmung.versatzCent() / 1200);
+  }
+
+  function trainingBeenden() {
+    training = null;
+    erkenner = null;
+    pegelDb = null;
+    clearTimeout(pausenTimer);
+    T3Mikrofon.stoppen();
+  }
+
+  // „Ich höre zu …“ mit vier Pegelbalken
+  function pegelZeichnen() {
+    if (!erkenner) return;
+    var balken = $('pegel-balken').children;
+    var db = pegelDb === null ? -100 : pegelDb;
+    var anteil = Math.max(0, Math.min(1, (db - CFG.schwelleDb) / (0 - CFG.schwelleDb)));
+    for (var i = 0; i < balken.length; i++) balken[i].classList.toggle('an', anteil > i / balken.length);
+    requestAnimationFrame(pegelZeichnen);
+  }
+
+  // Ein neuer Ton (neuer Einsatz oder Tonwechsel) wurde erkannt.
+  function tonGehoert(ton) {
+    if (!training || training.zustand !== 'hoeren') return;
+    if (ton.startMs < training.startMs) return; // begann vor dieser Aufgabe
+    var erg = T3Pruefung.bewerten(ton, M.midi(training.klingend), training.oktave === 'egal',
+      nachstimmung.versatzCent(), CFG);
+    if (erg.knapp) {
+      nachstimmung.hinzufuegen(erg.abweichungCent);
+      T3Speicher.schreiben('t3-nachstimmung', nachstimmung.werte);
+      erkenner.setze('referenzA', referenzMitNachstimmung());
+    }
+    if (erg.richtig) {
+      richtigGespielt(ton);
+    } else if (!erg.knapp) {
+      falschGespielt(erg.gespieltMidi);
+    }
+    // knapp daneben: weder richtig noch falsch – nur die Nachstimmung lernt dazu
+  }
+
+  function richtigGespielt(ton) {
+    training.zustand = 'pause';
+    T3Notenbild.zeichnen($('notenbild'), training.notiert, GRUEN);
+    aufgabeSpeichern('richtig', ton.startMs - training.startMs);
+    pausenTimer = setTimeout(function () {
+      if (training) naechsteNote();
+    }, CFG.pauseTrainingMs);
+  }
+
+  function falschGespielt(gespieltMidi) {
+    training.falsch++;
+    T3Notenbild.zeichnen($('notenbild'), training.notiert, ROT);
+    aufloesungZeigen(gespieltMidi);
+  }
+
+  function aufgabeSpeichern(ergebnis, zeitMs) {
+    T3Speicher.aufgabeSpeichern({
+      zeitpunkt: new Date().toISOString(),
+      stufe: 'toene',
+      modus: 'fix',
+      instrument: einst.instrument,
+      lesart: einst.lesart,
+      stimme: training.stimme,
+      oktave: training.oktave,
+      notiert: M.name(training.notiert),
+      klingend: M.name(training.klingend),
+      falscheToene: training.falsch,
+      versuche: training.falsch + (ergebnis === 'richtig' ? 1 : 0),
+      ergebnis: ergebnis,                      // 'richtig' oder 'skip'
+      zeitMs: zeitMs === null ? null : Math.round(zeitMs)
+    });
+  }
+
   // ---------- Training – Note ----------
   function naechsteNote() {
     var inst = M.instrument(einst.instrument);
+    clearTimeout(pausenTimer);
+    training.zustand = 'hoeren';
+    training.falsch = 0;
+    training.startMs = erkenner ? erkenner.jetztMs() : 0;
     training.nummer++;
     training.notiert = M.zufallsNote(training.stimme, inst, CFG, training.notiert);
     training.klingend = M.klingend(training.notiert, training.stimme);
     $('fortschritt').textContent = 'Töne · Fix · Note ' + training.nummer;
     $('stimme-pille').textContent = 'Stimme in ' + training.stimme;
     $('aufloesung').hidden = true;
+    $('hoeren').hidden = !$('mikro-fehler').hidden;
+    $('unten-hinweis').hidden = true;
     T3Notenbild.zeichnen($('notenbild'), training.notiert, null);
   }
 
-  // Auflösung anzeigen (in Schritt 2 beim ersten falschen Ton; jetzt über den Testknopf)
+  // Auflösung: erscheint beim ersten falschen Ton
   function aufloesungZeigen(gespieltMidi) {
     var inst = M.instrument(einst.instrument);
     var richtig = M.inLesart(training.klingend, einst.lesart);
@@ -138,11 +252,13 @@
     $('gespielt-zeile').hidden = !falsch;
     if (falsch) $('gespielt').textContent = 'Gespielt: ' + M.name(M.midiInLesart(gespieltMidi, einst.lesart));
     $('aufloesung').hidden = false;
+    $('hoeren').hidden = true;
+    $('unten-hinweis').hidden = false;
   }
 
-  $('skip').addEventListener('click', naechsteNote);
-  $('loesung-zeigen').addEventListener('click', function () {
-    if ($('aufloesung').hidden) aufloesungZeigen(); else $('aufloesung').hidden = true;
+  $('skip').addEventListener('click', function () {
+    if (training.zustand === 'hoeren') aufgabeSpeichern('skip', null);
+    naechsteNote();
   });
 
   // ---------- Hilfen für Segment-Schalter ----------

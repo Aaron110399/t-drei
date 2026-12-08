@@ -44,12 +44,11 @@
   }
 
   // ---------- Zustand ----------
-  var ctx = null, stream = null, quelle = null, knoten = null, stumm = null;
+  var technik = null;
   var erkenner = null;
   var letzterSchritt = null;
   var toene = [];
   var letzterStartMs = null;
-  var wakeLock = null;
   var laeuft = false;
 
   // ---------- Regler aufbauen ----------
@@ -103,70 +102,30 @@
   // ---------- Start / Stopp ----------
   function starten() {
     $('fehler').hidden = true;
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      zeigeFehler('Dieser Browser unterstützt keine Mikrofon-Aufnahme (oder die Seite ist nicht über https geöffnet).');
-      return;
-    }
-    // Wichtig fürs iPhone: Audio direkt im Antippen anlegen und starten.
-    ctx = new AC({ latencyHint: 'interactive' });
-    ctx.resume();
     $('status').textContent = 'Warte auf Mikrofon-Erlaubnis …';
-
-    navigator.mediaDevices.getUserMedia({
-      audio: {
-        echoCancellation: false,
-        noiseSuppression: false,
-        autoGainControl: false,
-        channelCount: 1
-      }
-    }).then(function (s) {
-      stream = s;
-      return verbinden();
-    }).then(function () {
-      laeuft = true;
+    laeuft = true;
+    T3Mikrofon.starten({
+      workletUrl: '../js/mikrofon-worklet.js',
+      beiSamples: function (daten) { if (erkenner) erkenner.fuettern(daten); }
+    }).then(function (info) {
+      technik = info;
+      erkenner = new T3Erkennung(info.sampleRate, werte, {
+        beiSchritt: function (s) { letzterSchritt = s; },
+        beiTon: tonErkannt,
+        beiTonEnde: tonBeendet
+      });
       $('start').textContent = 'Stopp';
       $('start').classList.add('stopp');
       $('status').textContent = 'Läuft. Spiel los!';
       technikAnzeigen();
-      bildschirmAnLassen();
       requestAnimationFrame(zeichnen);
     }).catch(function (e) {
       console.error(e);
       aufraeumen();
       zeigeFehler(e && e.name === 'NotAllowedError'
         ? 'Der Zugriff wurde nicht erlaubt. Erlaube das Mikrofon in den Browser-Einstellungen und lade die Seite neu.'
-        : 'Fehler: ' + (e && e.message ? e.message : e));
+        : (e && e.message ? e.message : String(e)));
     });
-  }
-
-  function verbinden() {
-    quelle = ctx.createMediaStreamSource(stream);
-    erkenner = new T3Erkennung(ctx.sampleRate, werte, {
-      beiSchritt: function (s) { letzterSchritt = s; },
-      beiTon: tonErkannt,
-      beiTonEnde: tonBeendet
-    });
-    stumm = ctx.createGain();
-    stumm.gain.value = 0;
-    stumm.connect(ctx.destination);
-
-    if (ctx.audioWorklet && window.AudioWorkletNode) {
-      return ctx.audioWorklet.addModule('../js/mikrofon-worklet.js').then(function () {
-        knoten = new AudioWorkletNode(ctx, 't3-mikrofon', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1 });
-        knoten.port.onmessage = function (ev) { if (erkenner) erkenner.fuettern(ev.data); };
-        quelle.connect(knoten);
-        knoten.connect(stumm);
-      });
-    }
-    // Ersatz für ältere Browser
-    knoten = ctx.createScriptProcessor(256, 1, 1);
-    knoten.onaudioprocess = function (ev) {
-      if (erkenner) erkenner.fuettern(new Float32Array(ev.inputBuffer.getChannelData(0)));
-    };
-    quelle.connect(knoten);
-    knoten.connect(stumm);
-    return Promise.resolve();
   }
 
   function stoppen() {
@@ -176,14 +135,9 @@
 
   function aufraeumen() {
     laeuft = false;
-    if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
-    if (knoten) { try { knoten.disconnect(); } catch (e) {} }
-    if (quelle) { try { quelle.disconnect(); } catch (e) {} }
-    if (ctx) { try { ctx.close(); } catch (e) {} }
-    stream = quelle = knoten = ctx = stumm = null;
+    T3Mikrofon.stoppen();
     erkenner = null;
     letzterSchritt = null;
-    if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
     $('start').textContent = 'Mikrofon starten';
     $('start').classList.remove('stopp');
     liveLeeren();
@@ -195,26 +149,16 @@
   }
 
   function technikAnzeigen() {
-    var track = stream.getAudioTracks()[0];
-    var st = track && track.getSettings ? track.getSettings() : {};
+    var st = technik.einstellungen;
     var jaNein = function (v) { return v === undefined ? 'unbekannt' : (v ? 'AN' : 'aus'); };
     $('technik').textContent =
-      'Abtastrate: ' + ctx.sampleRate + ' Hz · ' +
+      'Abtastrate: ' + technik.sampleRate + ' Hz · ' +
       'Echounterdrückung: ' + jaNein(st.echoCancellation) + ' · ' +
       'Rauschunterdrückung: ' + jaNein(st.noiseSuppression) + ' · ' +
       'Automatische Lautstärke: ' + jaNein(st.autoGainControl) + ' · ' +
-      'Verfahren: YIN · ' + (window.AudioWorkletNode ? 'AudioWorklet' : 'ScriptProcessor') +
-      (ctx.baseLatency !== undefined ? ' · Latenz: ' + Math.round(ctx.baseLatency * 1000) + ' ms' : '');
+      'Verfahren: YIN · ' + technik.verfahren +
+      (technik.latenzMs !== null ? ' · Latenz: ' + technik.latenzMs + ' ms' : '');
   }
-
-  // Bildschirm anlassen, damit das Handy auf dem Notenpult nicht ausgeht.
-  function bildschirmAnLassen() {
-    if (!('wakeLock' in navigator)) return;
-    navigator.wakeLock.request('screen').then(function (w) { wakeLock = w; }).catch(function () {});
-  }
-  document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible' && laeuft) bildschirmAnLassen();
-  });
 
   // ---------- Erkannte Töne ----------
   function tonErkannt(ton) {
@@ -341,7 +285,7 @@
   }
 
   // ---------- Los ----------
-  $('start').addEventListener('click', function () { if (laeuft) stoppen(); else if (!ctx) starten(); });
+  $('start').addEventListener('click', function () { if (laeuft) stoppen(); else starten(); });
   $('kopieren').addEventListener('click', kopieren);
   $('leeren').addEventListener('click', leeren);
   $('standard').addEventListener('click', function () {

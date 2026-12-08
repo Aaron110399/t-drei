@@ -24,5 +24,23 @@
     try { localStorage.setItem(SCHLUESSEL, JSON.stringify(e)); } catch (err) {}
   }
 
-  global.T3Speicher = { laden: laden, speichern: speichern };
+  // Allgemeine Ablage für weitere Daten (Nachstimmung, Rohdaten der Aufgaben)
+  function lesen(schluessel, standard) {
+    try {
+      var w = localStorage.getItem(schluessel);
+      return w === null ? standard : JSON.parse(w);
+    } catch (err) { return standard; }
+  }
+  function schreiben(schluessel, wert) {
+    try { localStorage.setItem(schluessel, JSON.stringify(wert)); } catch (err) {}
+  }
+
+  // Rohdaten: jede Aufgabe einzeln (KONZEPT.md, „Rohdaten von Anfang an speichern“)
+  function aufgabeSpeichern(eintrag) {
+    var liste = lesen('t3-aufgaben', []);
+    liste.push(eintrag);
+    schreiben('t3-aufgaben', liste);
+  }
+
+  global.T3Speicher = { laden: laden, speichern: speichern, lesen: lesen, schreiben: schreiben, aufgabeSpeichern: aufgabeSpeichern };
 })(window);
