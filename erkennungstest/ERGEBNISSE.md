@@ -51,7 +51,19 @@ auf b' und b. Ausgewertet mit dem Profil Passage (Testseite):
   (Klang zu unregelmäßig für `yinSchwelle` 0,15), obwohl der Pegel bei −15 bis −25 dB liegt.
 - Gebundene Tonleiter: vollständig (ein kurzer Fehlalarm cis' beim ersten Ton).
 - Tonwiederholungen auf b' (ca. 110–190 ms Abstand): fast alle erkannt, in einer Gruppe fehlten 2 Töne.
-- Versuche an der Aufnahme: `yinSchwelle` 0,3 und `stabilMs` 18 bringen 10–15 statt 8–10 Töne in den schnellen
-  Läufen, erzeugen aber auch neue Fehltöne (gis'', e', doppelte Töne). Noch nicht übernommen: Erst mit einer
-  Aufnahme vergleichen, bei der feststeht, was gespielt wurde (Metronom, genau 16 Töne).
-- Für die App (Profil Einzelton, einzelne Töne) ist das unkritisch; wichtig wird es ab Phase 5 (Melodien).
+- Vom Inhaber bestätigt, was gespielt wurde. Daraufhin 270 Wertekombinationen automatisch gegen die Soll-Töne
+  geprüft. Kein Wert rettet die schnellen Läufe ganz; gewählt wurde die beste Kombination ohne neue Fehler in der App:
+  `yinSchwelle` 0,15 → 0,2, `stabilMs` 25 → 21 (nur Passage), `stabilBreiteCent` 30 → 40.
+
+| Teil (Soll-Töne) | vorher richtig / falsch | nachher richtig / falsch |
+| --- | --- | --- |
+| langsam (15) | 14 / 3 | 14 / 3 |
+| mittel (15) | 15 / 0 | 15 / 0 |
+| schnell 1–3 (45) | 27 / 1 | 34 / 3 |
+| gebunden (7) | 7 / 1 | 7 / 1 |
+| Tonwiederholung b' | 29 | 32 |
+
+  Profil Einzelton (App): schnelle Läufe 23 → 27 richtig, keine neuen Fehltöne. Künstliche Testsignale aus Phase 1:
+  unverändert bestanden, Erkennung 6–8 ms schneller.
+- Offen für Phase 5: Die schnellen gestoßenen Läufe bleiben lückenhaft (ca. 3 von 4 Tönen), und beim Anstoßen klingt
+  manchmal kurz der alte Ton nach („es' Wiederholung“). Beides beim Nachtest mit Metronom gezielt angehen.

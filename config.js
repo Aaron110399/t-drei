@@ -12,15 +12,15 @@ var T3_CONFIG = {
   minFrequenz: 140,        // Hz, tiefster erkannter Ton (unter klingend e der B-Trompete)
   maxFrequenz: 1700,       // Hz, höchster erkannter Ton (über e''' der Piccolotrompete)
   yinFensterMs: 10,        // ms, Länge des Analysefensters
-  yinSchwelle: 0.15,       // 0–1, je kleiner, desto strenger (weniger Fehlerkennungen, eher Lücken)
+  yinSchwelle: 0.2,       // 0–1, je kleiner, desto strenger (weniger Fehlerkennungen, eher Lücken) (Test 4: 0,15 → 0,2)
 
   // ---------- Pegel ----------
   pegelFensterMs: 4,       // ms, Mittelungsfenster für den Pegel (Test 7.12.2026: 6 → 4, damit Doppelzunge besser erkannt wird)
   schwelleDb: -50,         // dB, darunter gilt: kein Ton (Stille)
 
   // ---------- Erkennungslogik (Konzept, Abschnitt „Tonerkennung“) ----------
-  stabilMs: 25,            // ms stabiler Tonhöhe, bis ein Ton zählt (Test 7.12.2026: 30 → 25, schnelle gebundene Töne fehlten)
-  stabilBreiteCent: 30,    // Cent, so eng muss die Tonhöhe während stabilMs beieinander liegen
+  stabilMs: 21,            // ms stabiler Tonhöhe, bis ein Ton zählt (Test 2: 30 → 25; Test 4: 25 → 21, schnelle gestoßene Töne fehlten)
+  stabilBreiteCent: 40,    // Cent, so eng muss die Tonhöhe während stabilMs beieinander liegen (Test 4: 30 → 40)
   fangCent: 45,            // Cent, ein neuer Ton zählt nur, wenn er höchstens so weit neben einem Halbton liegt
   hystereseCent: 15,       // Cent über die Halbtongrenze hinaus, bevor ein Ton als anderer gilt
   einbruchDb: -6,          // dB, Pegeleinbruch gegenüber dem laufenden Ton für Tonwiederholung (nach Test)
