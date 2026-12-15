@@ -257,3 +257,7 @@ h1, h2, p { margin: 0; }
 .rush-lauf.still .rush-mitte { gap: 16px; }
 .tendenz { align-self: center; margin-left: 2px; font-size: 18px; font-weight: 700; color: var(--grau); }
 .note.still.picc .tipp-reihe button, .rush-lauf.still.picc .tipp-reihe button { min-height: 42px; font-size: 15px; letter-spacing: -0.3px; white-space: nowrap; }
+
+/* ---------- Melodien ---------- */
+/* etwas breiter als das Einzelnoten-Bild, damit bis zu 8 Noten mit Vorzeichnung in eine Zeile passen */
+.notenbild.melodiebild { width: calc(100% + 32px); max-width: 374px; margin: 16px -16px 0; aspect-ratio: 374 / 190; }

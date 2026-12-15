@@ -68,8 +68,8 @@
   </div>
 
   <div class="segment drei klein" id="setup-stufen">
-    <button type="button" class="an">Töne</button>
-    <button type="button" class="gesperrt" disabled>Melodien</button>
+    <button type="button" data-wert="toene">Töne</button>
+    <button type="button" data-wert="melodien">Melodien</button>
     <button type="button" class="gesperrt" disabled>Orchesterstellen</button>
   </div>
 
@@ -86,7 +86,7 @@
     <div class="chips" id="wahl-stimme"></div>
   </div>
 
-  <div class="gruppe eng">
+  <div class="gruppe eng" id="gruppe-eingabe">
     <div class="segment" id="wahl-eingabe">
       <button type="button" data-wert="instrument">Mit Instrument</button>
       <button type="button" data-wert="still">Stilles Üben</button>
@@ -164,6 +164,7 @@
   </div>
   <div class="stimme-zeile"><div class="stimme-pille" id="stimme-pille">Stimme in Es</div></div>
   <div class="notenbild" id="notenbild"></div>
+  <div class="notenbild melodiebild" id="melodiebild" hidden></div>
 
   <div class="aufloesung" id="aufloesung" hidden>
     <div class="gespielt" id="gespielt-zeile" hidden>
@@ -201,6 +202,7 @@
 <script src="js/pruefung.js"></script>
 <script src="js/musik.js"></script>
 <script src="js/speicher.js"></script>
+<script src="js/melodie.js"></script>
 <script src="js/notenbild.js"></script>
 <script src="js/app.js"></script>
 </body>

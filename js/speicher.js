@@ -8,6 +8,7 @@
     instrument: 'trp-b',  // Ich spiele auf
     piccLage: 'hoch',     // Piccolo-Schreibweise: hoch notiert / tief notiert (klingt eine Oktave höher)
     stimme: 'Es',         // zuletzt gewählte Stimme (Fix)
+    stufe: 'toene',       // Training: Töne oder Melodien
     modus: 'fix',         // Fix oder Flex (gilt für Training und Rush)
     flexStimmen: ['B', 'D', 'Es'], // zuletzt gewählte Stimmen (Flex)
     oktave: 'genau',      // Oktave genau / Oktave egal
