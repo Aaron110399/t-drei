@@ -59,5 +59,6 @@ var T3_CONFIG = {
   // ---------- Zeiten ----------
   phrasenNeustartMs: 1000, // Pegel mindestens so lange unter der Schwelle → Phrase von vorn (nach Test)
   pauseTrainingMs: 800,    // Weiterschalt-Pause im Training (nach Test)
-  pauseRushMs: 100         // Weiterschalt-Pause im Rush (nach Test)
+  pauseRushMs: 100,        // Weiterschalt-Pause im Rush (nach Test)
+  pauseStillMs: 1200       // Stilles Üben im Training: so lange bleibt die Bestätigung (grüne Note und Auflösung) stehen
 };
