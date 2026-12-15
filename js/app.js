@@ -284,7 +284,7 @@
     aufgabeSpeichern('richtig', rush && training.nummer === 1 ? null : ton.startMs - training.startMs);
     pausenTimer = setTimeout(function () {
       if (training) naechsteNote();
-    }, rush ? CFG.pauseRushMs : CFG.pauseTrainingMs);
+    }, rush ? CFG.pauseRushMs : (training.still ? CFG.pauseStillMs : CFG.pauseTrainingMs));
   }
 
   function falschGespielt(gespieltMidi) {
@@ -493,7 +493,10 @@
       return;
     }
     if (richtig) {
-      richtigGespielt({ startMs: performance.now() });
+      // Bestätigung: auch bei richtiger Antwort Tonname und Griff zeigen (ohne „Getippt“-Zeile)
+      var jetzt = performance.now();
+      aufloesungZeigen(null);
+      richtigGespielt({ startMs: jetzt });
     } else {
       training.falsch++;
       T3Notenbild.zeichnen($('notenbild'), training.notiert, ROT);
