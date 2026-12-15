@@ -194,6 +194,8 @@ Die App erzeugt die Melodien selbst. Bekannte Lieder werden bewusst vermieden, w
 
 Trägt das musikalisch nicht, ergänzt der Nutzer eigene Melodien als MusicXML.
 
+**Umgesetzt (Phase 5):** zwei Takte im 4/4- oder 3/4-Takt mit echtem Rhythmus (der Rhythmus wird nicht geprüft), Dur-Tonart mit Vorzeichnung bis zu 4 Kreuzen oder Bs, Versetzungszeichen als Durchgangs- oder Leitton, Schluss möglichst auf dem Grundton. Nach einem Fehler erscheint unter der Melodie zusätzlich die Auflösung (richtiger Ton und Griff) für die Note, die hätte kommen sollen. Melodien gibt es nur mit Instrument; die Oktave muss stimmen.
+
 ### Stufe 3 – Orchesterstellen
 
 Der Nutzer schreibt die Stellen in MuseScore und exportiert sie als MusicXML. Die App liest diese Dateien ein. Für den Start reichen 10–20 Stellen.

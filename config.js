@@ -50,6 +50,18 @@ var T3_CONFIG = {
   fStimmeTiefAnteil: 0.1,        // Stimme in F: notierte Töne unter c' etwa jeder zehnte Ton
   piccHochAnteil: 0.125,         // Piccolo: klingend über c''' etwa jeder achte Ton
 
+  // ---------- Melodien (Stufe 2) ----------
+  melodieToeneMin: 4,            // Töne pro Melodie (Konzept: 4–8)
+  melodieToeneMax: 8,
+  melodieMaxVorzeichen: 4,       // Tonarten bis zu so vielen Kreuzen bzw. Bs
+  melodieDreivierAnteil: 0.3,    // Anteil der Melodien im 3/4-Takt (sonst 4/4)
+  melodieSprungAnteil: 0.3,      // Anteil Sprünge (Terz bis Quinte), sonst Schritte
+  melodieOktavAnteil: 0.04,      // Anteil Oktavsprünge
+  melodieWiederholungAnteil: 0.05, // Anteil Tonwiederholungen
+  melodieVersetzungAnteil: 0.35, // Wahrscheinlichkeit eines Versetzungszeichens, wo eines passt (Durchgang/Leitton)
+  phrasenNeustartDb: -40,        // nach einem Fehler: so leise muss es phrasenNeustartMs lang sein (dB);
+                                 // höher als schwelleDb, weil Raumrauschen um −45 dB sonst nie „Stille“ erreicht
+
   // ---------- Aufnahme (nur Testseite) ----------
   aufnahmeMaxSek: 180,           // längste Aufnahme (3 min ≈ 17 MB)
 
@@ -57,7 +69,7 @@ var T3_CONFIG = {
   rushDauerSek: 45,        // Länge einer Rush-Runde
 
   // ---------- Zeiten ----------
-  phrasenNeustartMs: 1000, // Pegel mindestens so lange unter der Schwelle → Phrase von vorn (nach Test)
+  phrasenNeustartMs: 1000, // Pegel mindestens so lange unter phrasenNeustartDb → Melodie von vorn (nach Test)
   pauseTrainingMs: 800,    // Weiterschalt-Pause im Training (nach Test)
   pauseRushMs: 100,        // Weiterschalt-Pause im Rush (nach Test)
   pauseStillMs: 1200       // Stilles Üben im Training: so lange bleibt die Bestätigung (grüne Note und Auflösung) stehen
