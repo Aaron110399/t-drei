@@ -38,3 +38,32 @@ Entscheidung des Inhabers: mit diesen Werten weiterarbeiten und im Praxistest de
 - Beobachtung: Grundrauschen im Raum bei −44 bis −47 dB, also knapp über der Stille-Schwelle (−50 dB).
   Es entstanden keine falschen Töne, aber „Stille“ wird so nie erreicht. Wichtig ab Phase 5 (Phrasen-Neustart
   nach 1 s unter der Schwelle): Schwelle dann an Trompeten-Aufnahmen prüfen, evtl. auf ca. −40 dB anheben.
+
+## Test 4 – 15.12.2026, iPhone (Chrome), mit Aufnahme (31 s)
+Die Aufnahme ergibt beim Nachrechnen exakt dieselben 103 Töne wie live. Raumrauschen diesmal unter −60 dB.
+Gespielt wurde (vermutlich) B-Dur auf und ab, gestoßen, in mehreren Tempi, einmal gebunden, dann Tonwiederholungen
+auf b' und b. Ausgewertet mit dem Profil Passage (Testseite):
+- Langsame Tonleiter (ca. 280 ms pro Ton): alle Töne erkannt, aber zweimal ein falsches „es' Wiederholung“:
+  Beim Anstoßen des Folgetons klingt kurz noch die alte Tonhöhe. Mit dem Profil Einzelton (App) ist das weg.
+- Tonleiter ca. 150 ms pro Ton: vollständig, richtige Reihenfolge.
+- Schnelle gestoßene Tonleitern (ca. 110–150 ms pro Ton, also etwa Sechzehntel bei Viertel = 120–140):
+  nur 8–10 von 15 Tönen erkannt. Ursache: In diesen kurzen Tönen liefert YIN meist gar keine Tonhöhe
+  (Klang zu unregelmäßig für `yinSchwelle` 0,15), obwohl der Pegel bei −15 bis −25 dB liegt.
+- Gebundene Tonleiter: vollständig (ein kurzer Fehlalarm cis' beim ersten Ton).
+- Tonwiederholungen auf b' (ca. 110–190 ms Abstand): fast alle erkannt, in einer Gruppe fehlten 2 Töne.
+- Vom Inhaber bestätigt, was gespielt wurde. Daraufhin 270 Wertekombinationen automatisch gegen die Soll-Töne
+  geprüft. Kein Wert rettet die schnellen Läufe ganz; gewählt wurde die beste Kombination ohne neue Fehler in der App:
+  `yinSchwelle` 0,15 → 0,2, `stabilMs` 25 → 21 (nur Passage), `stabilBreiteCent` 30 → 40.
+
+| Teil (Soll-Töne) | vorher richtig / falsch | nachher richtig / falsch |
+| --- | --- | --- |
+| langsam (15) | 14 / 3 | 14 / 3 |
+| mittel (15) | 15 / 0 | 15 / 0 |
+| schnell 1–3 (45) | 27 / 1 | 34 / 3 |
+| gebunden (7) | 7 / 1 | 7 / 1 |
+| Tonwiederholung b' | 29 | 32 |
+
+  Profil Einzelton (App): schnelle Läufe 23 → 27 richtig, keine neuen Fehltöne. Künstliche Testsignale aus Phase 1:
+  unverändert bestanden, Erkennung 6–8 ms schneller.
+- Offen für Phase 5: Die schnellen gestoßenen Läufe bleiben lückenhaft (ca. 3 von 4 Tönen), und beim Anstoßen klingt
+  manchmal kurz der alte Ton nach („es' Wiederholung“). Beides beim Nachtest mit Metronom gezielt angehen.
